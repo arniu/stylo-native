@@ -1,0 +1,15 @@
+{
+  "name": "stylo-native-monorepo",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "yarn workspace stylo-native build",
+    "test": "yarn workspace stylo-native test",
+    "tsc": "yarn workspace stylo-native tsc --noEmit && yarn workspace benchmark tsc --noEmit",
+    "lint:types": "yarn workspace stylo-native tsc --noEmit"
+  },
+  "packageManager": "yarn@4.18.0"
+}

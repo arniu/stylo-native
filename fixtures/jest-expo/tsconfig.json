@@ -1,0 +1,1 @@
+{ "compilerOptions": { "strict": true, "jsx": "react-jsx", "module": "ESNext", "moduleResolution": "Bundler", "target": "ES2022", "noEmit": true, "skipLibCheck": true, "esModuleInterop": true, "types": ["jest"], "lib": ["ES2022"] }, "include": ["__tests__"] }

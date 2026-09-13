@@ -1,0 +1,66 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`React Compiler snapshot (V7) useStyles 결과 s는 reactive: s.card, cond && s.row, s.button(args)가 memo deps에 들어간다 1`] = `
+"import { c as _c } from "react/compiler-runtime";
+import { View } from 'react-native';
+import { useStyles } from 'stylo-native';
+import { styles } from './styles';
+export function Card(t0) {
+  const $ = _c(14);
+  if ($[0] !== "4733dd976dac0aa6dda8a2399d53ff0bbb8c4984a80acaa3a559fb1b0df44c50") {
+    for (let $i = 0; $i < 14; $i += 1) {
+      $[$i] = Symbol.for("react.memo_cache_sentinel");
+    }
+    $[0] = "4733dd976dac0aa6dda8a2399d53ff0bbb8c4984a80acaa3a559fb1b0df44c50";
+  }
+  const {
+    cond,
+    tone,
+    disabled,
+    style
+  } = t0;
+  const s = useStyles(styles);
+  const t1 = cond && s.row;
+  let t2;
+  if ($[1] !== s.card || $[2] !== style || $[3] !== t1) {
+    t2 = [s.card, t1, style];
+    $[1] = s.card;
+    $[2] = style;
+    $[3] = t1;
+    $[4] = t2;
+  } else {
+    t2 = $[4];
+  }
+  let t3;
+  if ($[5] !== disabled || $[6] !== s || $[7] !== tone) {
+    t3 = s.button({
+      tone,
+      disabled
+    });
+    $[5] = disabled;
+    $[6] = s;
+    $[7] = tone;
+    $[8] = t3;
+  } else {
+    t3 = $[8];
+  }
+  let t4;
+  if ($[9] !== t3) {
+    t4 = <View style={t3} />;
+    $[9] = t3;
+    $[10] = t4;
+  } else {
+    t4 = $[10];
+  }
+  let t5;
+  if ($[11] !== t2 || $[12] !== t4) {
+    t5 = <View style={t2}>{t4}</View>;
+    $[11] = t2;
+    $[12] = t4;
+    $[13] = t5;
+  } else {
+    t5 = $[13];
+  }
+  return t5;
+}"
+`;
