@@ -27,7 +27,8 @@ function args() {
   return { cmd, o };
 }
 function ymd(d = new Date()) {
-  return d.toISOString().slice(0, 10).replace(/-/g, '');
+  // 로컬 날짜(측정한 날 기준; UTC로 하면 KST 자정 전 측정이 전날로 찍힘)
+  return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
 }
 function gitCommit() {
   try {
