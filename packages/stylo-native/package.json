@@ -34,7 +34,7 @@
   "scripts": {
     "build": "bob build",
     "clean": "rm -rf lib",
-    "test": "node --expose-gc node_modules/.bin/jest",
+    "test": "NODE_OPTIONS=--expose-gc jest",
     "tsc": "tsc",
     "prepack": "bob build"
   },

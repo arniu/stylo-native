@@ -2,7 +2,9 @@
   "name": "fixture-jest-expo",
   "private": true,
   "description": "packed tarball 검증: jest-expo(Expo SDK 57)",
-  "scripts": { "test": "jest" },
+  "scripts": {
+    "test": "jest"
+  },
   "dependencies": {
     "expo": "~57.0.22",
     "react": "19.2.3",

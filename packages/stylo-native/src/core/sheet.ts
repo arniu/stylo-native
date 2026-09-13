@@ -1,13 +1,13 @@
 // Phase 3 §2.6 buildSlot/buildSheet, §3.1 resolveStyles, §4.1 dedupe, §4.2 dev Proxy 적용, Phase 4 §8 #10 static 부분집합.
-import { DEV } from './env';
 import { G, registerDef } from './global';
 import type { ThemedSheet, ThemeHandle } from './global';
 import { createStyles } from './rn';
 import { shallowEq2 } from './dedupe';
 import { deriveShape, isVariantDecl, makeTable, makeVariantFn } from './variants';
-import * as dev from './dev';
 import type { DefMeta, ThemeSlot, VariantShape, VariantTable } from './internal';
 import type { Axes, FactorySheetInput, Resolve, SheetInput, StyloTheme, ValidSheet, VariantDecl } from './types';
+// release 번들 제외: Metro가 __DEV__를 리터럴로 인라인 → 상수 접기로 require 호출이 사라져 dev 모듈이 의존성에서 빠진다(Phase 5 게이트).
+const dev: typeof import('./dev') = __DEV__ ? require('./dev') : (null as never);
 
 /** static: 같은 객체 */
 export function createStyleSheet<S extends SheetInput>(sheet: S & SheetInput): Resolve<S>;
@@ -19,7 +19,7 @@ export function createStyleSheet(arg: object | ((t: StyloTheme) => object)): unk
   if (typeof arg === 'function') {
     const def = new G.ThemedDef(arg as (t: StyloTheme) => object);
     registerDef(def);
-    if (DEV) {
+    if (__DEV__) {
       const d = G.dev!;
       const id = ++d.defConstructions;
       if (id > dev.DEF_CONSTRUCTIONS_LIMIT) dev.w13TooManyDefs();
@@ -48,13 +48,13 @@ function createStatic(obj: Record<string, unknown>): object {
     if (!isVariantDecl(obj[k])) plain[k] = obj[k];
   }
   createStyles(plain);
-  const staticId = DEV ? ++G.dev!.staticSeq : 0;
+  const staticId = __DEV__ ? ++G.dev!.staticSeq : 0;
   for (let i = 0; i < keys.length; i++) {
     const k = keys[i];
     const v = obj[k];
     if (isVariantDecl(v)) {
       const shape = deriveShape(v);
-      if (DEV && shape.size > dev.VARIANT_SIZE_LIMIT) dev.w14VariantTooLarge(-staticId, k, shape.size);
+      if (__DEV__ && shape.size > dev.VARIANT_SIZE_LIMIT) dev.w14VariantTooLarge(-staticId, k, shape.size);
       obj[k] = makeVariantFn(makeTable(shape, v), undefined, 0, -staticId, k);
     } else {
       obj[k] = plain[k]; // RN: 같은 객체(no-op). RNW: create가 값을 바꾸면 그 결과를 따른다.
@@ -74,7 +74,7 @@ export function resolveStyles<R>(def: ThemedSheet<R>, h: ThemeHandle): R {
 /** miss 경로(cold). @internal */
 export function buildSlot(def: ThemedSheet<unknown>, h: ThemeHandle): object {
   if (h.released) {
-    if (DEV) dev.w3ReleasedSelected(h);
+    if (__DEV__) dev.w3ReleasedSelected(h);
     return buildSheet(def, h, false); // detached: 캐시 미기록, 매 렌더 재빌드
   }
   const initial = G.store!.initial;
@@ -92,21 +92,21 @@ function deriveMeta(raw: Record<string, unknown>, defId: number): DefMeta {
       kind[i] = 1;
       const sh = deriveShape(v);
       shapes.push(sh);
-      if (DEV && sh.size > dev.VARIANT_SIZE_LIMIT) dev.w14VariantTooLarge(defId, keys[i], sh.size);
+      if (__DEV__ && sh.size > dev.VARIANT_SIZE_LIMIT) dev.w14VariantTooLarge(defId, keys[i], sh.size);
     } else if (typeof v === 'function') {
       kind[i] = 2;
     } else {
       kind[i] = 0;
     }
   }
-  if (DEV && keys.length > dev.SHEET_KEYS_LIMIT) dev.w17TooManyKeys(defId, keys.length);
+  if (__DEV__ && keys.length > dev.SHEET_KEYS_LIMIT) dev.w17TooManyKeys(defId, keys.length);
   return { keys, kind, shapes };
 }
 
 function buildSheet(def: ThemedSheet<unknown>, h: ThemeHandle, store: boolean): object {
   let raw: Record<string, unknown>;
   let defId = 0;
-  if (DEV) {
+  if (__DEV__) {
     const d = G.dev!;
     const rawDef = dev.unwrap(def);
     defId = d.defIds.get(rawDef) ?? 0;
@@ -130,7 +130,7 @@ function buildSheet(def: ThemedSheet<unknown>, h: ThemeHandle, store: boolean): 
   if (meta === undefined) {
     meta = deriveMeta(raw, defId);
     def.meta = meta;
-  } else if (DEV) {
+  } else if (__DEV__) {
     const m2 = deriveMeta(raw, defId);
     const diff = dev.describeShapeDiff(meta.keys, meta.kind, meta.shapes, m2.keys, m2.kind, m2.shapes);
     if (diff !== null) dev.w12ShapeMismatch(h, diff);
@@ -160,16 +160,16 @@ function buildSheet(def: ThemedSheet<unknown>, h: ThemeHandle, store: boolean): 
     const k = keys[i];
     const kd = kind[i];
     if (kd === 1) {
-      sheet[k] = makeVariantFn(tables[j], DEV ? dev.unwrap(def) : def, j, defId, k);
+      sheet[k] = makeVariantFn(tables[j], __DEV__ ? dev.unwrap(def) : def, j, defId, k);
       j++;
     } else if (kd === 2) {
       const fn = raw[k] as (...a: unknown[]) => object;
-      sheet[k] = DEV ? (...a: unknown[]): object => Object.freeze(fn(...a)) : fn;
+      sheet[k] = __DEV__ ? (...a: unknown[]): object => Object.freeze(fn(...a)) : fn;
     } else {
       sheet[k] = Object.prototype.hasOwnProperty.call(plain, k) ? plain[k] : canonSheet![k];
     }
   }
-  if (DEV) Object.freeze(sheet);
+  if (__DEV__) Object.freeze(sheet);
   const slot: ThemeSlot = { handle: h, sheet, tables };
   if (store) {
     def.slots[h.i] = slot;

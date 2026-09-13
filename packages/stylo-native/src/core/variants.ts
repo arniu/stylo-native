@@ -1,11 +1,11 @@
 // Phase 3 §2.5: mixed-radix 정수 index, entry index별 lazy, boolean axis false 합성, StyleSheet.create에는 plain 객체만.
-import { DEV } from './env';
 import { createStyles } from './rn';
 import { shallowEq2 } from './dedupe';
-import { w15UnknownValue, w16PressedWithoutAxis } from './dev';
 import type { Args, Axes, Style, VariantDecl, VariantFn } from './types';
 import type { VariantShape, VariantTable } from './internal';
 import type { ThemedSheet } from './global';
+// release 번들 제외: Metro가 __DEV__를 리터럴로 인라인 → 상수 접기로 require 호출이 사라져 dev 모듈이 의존성에서 빠진다(Phase 5 게이트).
+const dev: typeof import('./dev') = __DEV__ ? require('./dev') : (null as never);
 
 /** bool 누락 브랜치용 공유 상수 */
 export const EMPTY: Style = Object.freeze({}) as Style;
@@ -165,16 +165,16 @@ export function makeVariantFn(
     const e = entries[idx];
     return e !== undefined ? e : fillEntry(table, idx, canonicalTable());
   };
-  if (!DEV) return fn;
+  if (!__DEV__) return fn;
   return function devVariantFn(args?: Args<Axes>): Style {
     if (args !== undefined) {
       const a = args as Record<string, unknown>;
-      if ('pressed' in a && axes.indexOf('pressed') === -1) w16PressedWithoutAxis(defId, key);
+      if ('pressed' in a && axes.indexOf('pressed') === -1) dev.w16PressedWithoutAxis(defId, key);
       for (let k = 0; k < n; k++) {
         if (isBool[k]) continue;
         const v = a[axes[k]];
         if (v !== undefined && ord[k]![v as string] === undefined) {
-          w15UnknownValue(defId, key, axes[k], String(v), shape.values[k]);
+          dev.w15UnknownValue(defId, key, axes[k], String(v), shape.values[k]);
         }
       }
     }

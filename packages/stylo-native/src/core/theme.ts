@@ -1,11 +1,12 @@
 // Phase 3 §2.2 ThemeStore/defineThemes, §2.7 prewarm/releaseTheme, §4.3 HMR 재정의, Phase 4 §7.5 W4~W9·W19~W24.
-import { DEV, hasModuleHot } from './env';
+import { hasModuleHot } from './env';
 import { G, allocIndex, forEachLiveDef } from './global';
 import type { ThemedSheet, ThemeHandle } from './global';
 import { buildSlot } from './sheet';
-import * as dev from './dev';
 import type { ThemeStoreInternal } from './internal';
 import type { StyloTheme, ThemeStore } from './types';
+// release 번들 제외: Metro가 __DEV__를 리터럴로 인라인 → 상수 접기로 require 호출이 사라져 dev 모듈이 의존성에서 빠진다(Phase 5 게이트).
+const dev: typeof import('./dev') = __DEV__ ? require('./dev') : (null as never);
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 
@@ -27,7 +28,7 @@ export function defineThemes<T extends Record<string, StyloTheme>>(
     handles[n] = newHandle(allocIndex(), n, themes[n]);
   }
   const init = handles[initial];
-  if (DEV) {
+  if (__DEV__) {
     for (let i = 0; i < names.length; i++) {
       const h = handles[names[i]];
       if (h !== init) dev.w9KeySetParity(h, init);
@@ -60,19 +61,19 @@ function createStore(init: ThemeHandle, handles: Record<string, ThemeHandle>): T
       if (typeof next === 'string') {
         const found = store._names.get(next);
         if (found === undefined) {
-          if (DEV) dev.w7UnknownName(next, store._names.keys());
+          if (__DEV__) dev.w7UnknownName(next, store._names.keys());
           return;
         }
         h = found;
       } else {
-        if (DEV && !(next instanceof G.ThemeHandle)) dev.w23NotAHandle();
+        if (__DEV__ && !(next instanceof G.ThemeHandle)) dev.w23NotAHandle();
         h = next;
       }
       if (h.released) {
-        if (DEV) dev.w6SetReleased(h);
+        if (__DEV__) dev.w6SetReleased(h);
         return;
       }
-      if (DEV) {
+      if (__DEV__) {
         const d = G.dev!;
         if (store._listeners.size === 0 && (d.providerMountedOnce || d.themedRenderedOnce)) {
           dev.w19NoSubscriber();
@@ -103,7 +104,7 @@ function releaseInternal(h: ThemeHandle): void {
   });
   (h as Mutable<ThemeHandle>).released = true;
   G.freeIndices.push(i);
-  if (DEV) {
+  if (__DEV__) {
     const d = G.dev!;
     if (d.createdHandles.has(h)) d.liveCreated--;
   }
@@ -112,7 +113,7 @@ function releaseInternal(h: ThemeHandle): void {
 /** defineThemes 재실행(Phase 3 §4.3): 이름별 새 handle 발급 → 같은 이름의 옛 handle release → _current 승계/리셋. */
 function redefine(store: ThemeStoreInternal, init: ThemeHandle, handles: Record<string, ThemeHandle>): void {
   const hot = hasModuleHot();
-  if (DEV && !hot) dev.w8DefineThemesAgain();
+  if (__DEV__ && !hot) dev.w8DefineThemesAgain();
   const oldCurrent = store._current;
   const names = Object.keys(handles);
   for (let i = 0; i < names.length; i++) {
@@ -126,7 +127,7 @@ function redefine(store: ThemeStoreInternal, init: ThemeHandle, handles: Record<
     const byName = oldCurrent.name !== null ? handles[oldCurrent.name] : undefined;
     if (byName !== undefined) {
       next = byName;
-    } else if (DEV) {
+    } else if (__DEV__) {
       console.warn(
         `[stylo] defineThemes() re-ran (HMR) and the current theme "${dev.handleLabel(oldCurrent)}" no longer exists; switched to the initial theme "${dev.handleLabel(init)}".`,
       );
@@ -139,12 +140,12 @@ function redefine(store: ThemeStoreInternal, init: ThemeHandle, handles: Record<
 /** 동적 theme 생성(defineThemes와 달리 집합 등록이 아니라 handle 1개 추가). event handler/effect에서 호출. */
 export function createTheme(theme: StyloTheme, name?: string): ThemeHandle {
   const store = G.store;
-  if (store === undefined && DEV) dev.w21NoStore();
+  if (store === undefined && __DEV__) dev.w21NoStore();
   const n = name !== undefined ? name : null;
-  if (n !== null && store !== undefined && DEV && store._names.has(n)) dev.w24DuplicateName(n);
+  if (n !== null && store !== undefined && __DEV__ && store._names.has(n)) dev.w24DuplicateName(n);
   const h = newHandle(allocIndex(), n, theme);
   if (n !== null && store !== undefined) store._names.set(n, h);
-  if (DEV) {
+  if (__DEV__) {
     if (store !== undefined) dev.w9KeySetParity(h, store.initial);
     const d = G.dev!;
     d.createdHandles.add(h);
@@ -159,11 +160,11 @@ export function releaseTheme(h: ThemeHandle): boolean {
   const store = G.store;
   if (store !== undefined) {
     if (h === store.initial) {
-      if (DEV) dev.w4ReleaseInitial();
+      if (__DEV__) dev.w4ReleaseInitial();
       return false;
     }
     if (h === store._current) {
-      if (DEV) dev.w5ReleaseCurrent(h);
+      if (__DEV__) dev.w5ReleaseCurrent(h);
       return false;
     }
   }
@@ -175,7 +176,7 @@ export function releaseTheme(h: ThemeHandle): boolean {
   (h as Mutable<ThemeHandle>).released = true;
   if (h.name !== null && store !== undefined && store._names.get(h.name) === h) store._names.delete(h.name);
   G.freeIndices.push(i);
-  if (DEV) {
+  if (__DEV__) {
     const d = G.dev!;
     if (d.createdHandles.has(h)) d.liveCreated--;
   }
@@ -192,6 +193,6 @@ export function prewarm(h: ThemeHandle, defs?: ReadonlyArray<ThemedSheet<unknown
   if (defs === undefined) {
     forEachLiveDef((def) => warm(def, h));
   } else {
-    for (let i = 0; i < defs.length; i++) warm(DEV ? dev.unwrap(defs[i]) : defs[i], h);
+    for (let i = 0; i < defs.length; i++) warm(__DEV__ ? dev.unwrap(defs[i]) : defs[i], h);
   }
 }

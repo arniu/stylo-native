@@ -1,5 +1,4 @@
 // Phase 3 §2.1~§2.3: 전역 슬롯 G, ThemedSheet(런타임 brand 클래스), ThemeHandle.
-import { DEV } from './env';
 import { VERSION } from './version';
 import type { StyloTheme } from './types';
 import type { DefMeta, DevState, StyloGlobal, ThemeSlot } from './internal';
@@ -11,6 +10,8 @@ import type { DefMeta, DevState, StyloGlobal, ThemeSlot } from './internal';
 export class ThemedSheet<R> {
   // 타입 전용 brand. 초기화자 없는 타입 전용 필드는 Babel TS 플러그인(allowDeclareFields=false)이 제거 → 런타임 필드 없음(4필드 고정 shape)
   private readonly __stylo!: R;
+  // 공개 phantom(Phase 4 §8 #8 대안): 선언 emit에서 private 멤버의 타입이 소거되어 R 분산이 사라지므로(V13(iii) 확인) 공변 R을 공개 optional 필드로 남긴다. 초기화자 없음 → 런타임 필드 없음.
+  readonly __r?: R;
   /** @internal */ readonly factory: (t: StyloTheme) => object;
   /** @internal */ readonly slots: Array<ThemeSlot | undefined>;
   /** @internal */ canonical: ThemeSlot | undefined;
@@ -69,14 +70,14 @@ function createGlobal(): StyloGlobal {
     ThemedDef: ThemedSheet as unknown as StyloGlobal['ThemedDef'],
     ThemeHandle: ThemeHandle as unknown as StyloGlobal['ThemeHandle'],
     version: VERSION,
-    dev: DEV ? newDevState() : null,
+    dev: __DEV__ ? newDevState() : null,
   };
 }
 
 let existing = host[KEY];
 if (existing === undefined) {
   existing = host[KEY] = createGlobal();
-} else if (DEV && existing.dev !== null && existing.version !== VERSION) {
+} else if (__DEV__ && existing.dev !== null && existing.version !== VERSION) {
   // W18
   const tag = 'W18:' + existing.version + ':' + VERSION;
   if (!existing.dev.warned.has(tag)) {
@@ -125,5 +126,5 @@ export function __resetForTests(): void {
   G.definitions = [];
   G.pushesSinceSweep = 0;
   G.store = undefined;
-  G.dev = DEV ? newDevState() : null;
+  G.dev = __DEV__ ? newDevState() : null;
 }

@@ -1,4 +1,4 @@
-// Phase 4 §7.5 dev 메시지 24개(W1~W24) + Phase 3 §4.2 dev Proxy. 이 모듈의 함수는 전부 `if (DEV)` 아래에서만 호출된다.
+// Phase 4 §7.5 dev 메시지 24개(W1~W24) + Phase 3 §4.2 dev Proxy. 이 모듈의 함수는 전부 `if (__DEV__)` 아래에서만 호출된다(호출 모듈은 `__DEV__ ? require('./dev') : null`로 지연 로드).
 import { G } from './global';
 import type { ThemedSheet, ThemeHandle } from './global';
 import type { DevState, VariantShape } from './internal';

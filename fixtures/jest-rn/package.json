@@ -2,7 +2,10 @@
   "name": "fixture-jest-rn",
   "private": true,
   "description": "packed tarball 검증: @react-native/jest-preset(RN 0.87 최신) + tsc probes(V13/V15/V16)",
-  "scripts": { "test": "jest", "tsc": "tsc --noEmit" },
+  "scripts": {
+    "test": "jest",
+    "tsc": "tsc --noEmit"
+  },
   "dependencies": {
     "react": "19.2.3",
     "react-native": "0.87.1",

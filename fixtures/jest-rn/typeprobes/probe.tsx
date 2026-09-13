@@ -41,6 +41,7 @@ void C;
 // V13(iii): ThemedSheet<A> ↔ ThemedSheet<B> 상호 할당 — 산출 .d.ts에서 R이 소거되면 아래 줄이 에러가 아니게 된다(결과는 보고서에 기록)
 type A = StylesOf<typeof a>;
 type B = StylesOf<typeof b>;
+// @ts-expect-error V13(iii): 공개 phantom __r?: R로 상호 할당 차단(2026-09-14 결정)
 const cross: ThemedSheet<A> = b as ThemedSheet<B>;
 void cross;
 // V16
