@@ -2,7 +2,7 @@ import React, { StrictMode } from 'react';
 import { View } from 'react-native';
 import { render, act } from '@testing-library/react-native';
 import { createStyleSheet, defineThemes, useStyles, ThemeProvider } from '../index';
-import { __resetForTests, resolveStyles } from '../core/index';
+import { __resetForTests, __setDedupe, resolveStyles } from '../core/index';
 import { light, dark } from './theme';
 
 beforeEach(() => __resetForTests());
@@ -66,6 +66,22 @@ describe('themed sheet', () => {
     expect(seen[seen.length - 1]).toBe(sLight);
     await act(async () => store.set('dark'));
     expect(seen[seen.length - 1]).toBe(sDark);
+  });
+
+  test('__setDedupe(false)(Phase 6 H4 스위치): static 키·중첩 객체를 theme 간 공유하지 않음, 되돌리면 공유', () => {
+    const { handles } = defineThemes({ light, dark }, 'light');
+    __setDedupe(false);
+    try {
+      const styles = makeSheet();
+      const sLight = resolveStyles(styles, handles.light);
+      const sDark = resolveStyles(styles, handles.dark);
+      expect(sDark.row).not.toBe(sLight.row);
+      expect(sDark.shadow).not.toBe(sLight.shadow);
+    } finally {
+      __setDedupe(true);
+    }
+    const styles2 = makeSheet();
+    expect(resolveStyles(styles2, handles.dark).row).toBe(resolveStyles(styles2, handles.light).row);
   });
 
   test('다른 theme를 먼저 선택해도 canonical = initial(먼저 build)', () => {

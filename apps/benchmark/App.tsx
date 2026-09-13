@@ -6,7 +6,7 @@ import { scenarios } from './src/scenarios';
 import { store } from './src/theme';
 
 export default function App() {
-  const [id, setId] = useState(scenarios[0].id);
+  const [id, setId] = useState(process.env.EXPO_PUBLIC_BENCH_AUTORUN === '1' ? 'bench' : scenarios[0].id);
   const current = scenarios.find((x) => x.id === id) ?? scenarios[0];
   return (
     <ThemeProvider store={store}>

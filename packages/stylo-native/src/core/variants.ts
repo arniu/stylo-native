@@ -1,6 +1,6 @@
 // Phase 3 §2.5: mixed-radix 정수 index, entry index별 lazy, boolean axis false 합성, StyleSheet.create에는 plain 객체만.
 import { createStyles } from './rn';
-import { shallowEq2 } from './dedupe';
+import { isDedupeEnabled, shallowEq2 } from './dedupe';
 import type { Args, Axes, Style, VariantDecl, VariantFn } from './types';
 import type { VariantShape, VariantTable } from './internal';
 import type { ThemedSheet } from './global';
@@ -141,7 +141,7 @@ export function makeVariantFn(
   const defaultIndex = shape.defaultIndex;
   const n = axes.length;
   const canonicalTable = (): VariantTable | undefined =>
-    def !== undefined && def.canonical !== undefined ? def.canonical.tables[j] : undefined;
+    def !== undefined && def.canonical !== undefined && isDedupeEnabled() ? def.canonical.tables[j] : undefined;
 
   const fn: VariantFn<Axes> = function variantFn(args?: Args<Axes>): Style {
     if (args === undefined) {

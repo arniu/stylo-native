@@ -2,7 +2,7 @@
 import { G, registerDef } from './global';
 import type { ThemedSheet, ThemeHandle } from './global';
 import { createStyles } from './rn';
-import { shallowEq2 } from './dedupe';
+import { isDedupeEnabled, shallowEq2 } from './dedupe';
 import { deriveShape, isVariantDecl, makeTable, makeVariantFn } from './variants';
 import type { DefMeta, ThemeSlot, VariantShape, VariantTable } from './internal';
 import type { Axes, FactorySheetInput, Resolve, SheetInput, StyloTheme, ValidSheet, VariantDecl } from './types';
@@ -142,7 +142,7 @@ function buildSheet(def: ThemedSheet<unknown>, h: ThemeHandle, store: boolean): 
   const shapes = meta.shapes;
   const plain: Record<string, unknown> = {};
   const tables: VariantTable[] = [];
-  const canon = def.canonical;
+  const canon = isDedupeEnabled() ? def.canonical : undefined;
   const canonSheet = canon !== undefined ? (canon.sheet as Record<string, unknown>) : undefined;
   for (let i = 0, j = 0; i < keys.length; i++) {
     const k = keys[i];

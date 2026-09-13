@@ -5,7 +5,7 @@
 ## 단계 체크리스트
 
 - [x] **사전 작업 완료** — W25(`defineThemes` 전 themed `useStyles`/`resolveStyles` → dev throw; `src/core/dev.ts` `w25NoThemes`, 호출 지점 `useStyles.ts` no-Provider 분기·`sheet.ts` `buildSlot`) + Jest 1개(`dev-messages.test.tsx`, 64 tests 통과). `packages/stylo-native/README.md` 신규(`__DEV__` 정의 요구사항, 공개 phantom `__r` 확정·변경 없음). AGENTS.md에 dev 메시지 25개 표기. pack → `fixtures/jest-rn`(test + tsc 프로브)·`fixtures/jest-expo` 통과 → `expo export --platform ios --platform web --no-bytecode --source-maps`에서 `[stylo]` 0건·W1 문구 0건·소스맵에 `core/dev.js` 없음.
-- [ ] 시나리오 구현 완료
+- [x] **시나리오 구현 완료** — 라이브러리: `__setDedupe`(core 내부 export, cold path 전용 H4 스위치) + Jest 1개(65 tests). 앱: `src/bench/{types,env,report,stats,harness}.ts(x)`(BenchHost·runScenario: warm-up 2 + 10 라운드, 라운드마다 impl 순서 회전, run 전후 Hermes stats 델타, unmount 후 150ms 대기), `src/scenarios/bench/{sheets,s1-creation,s2-mount,s3-rerender(S3/S3p/S3t),s4-variant,s5-theme,s7-retention,s8-startup,micro(H7/H10/H11/H12),BenchScreen}`, `scripts/gen-s8.mjs`(postinstall, `gen/`은 gitignore), `scripts/collect.mjs`(serve/ingest/summary), `scripts/h13-tsc.mjs`, `results/README.md`(스키마). `app.json`: ATS/LocalNetwork(iOS), `expo-build-properties`(Android cleartext). 실행: `EXPO_PUBLIC_BENCH_AUTORUN=1 [EXPO_PUBLIC_BENCH_ONLY=S4] [EXPO_PUBLIC_BENCH_HOST=ip:8765] EXPO_PUBLIC_BENCH_COMMIT=<hash>`. iOS 시뮬레이터 dev(Expo Go)에서 하네스 동작 확인(S1·S8·S2 표본·check 정상, 수치는 results/에만).
 - [ ] 시뮬레이터(iOS release)·에뮬레이터(Android release) 측정 완료
 - [ ] iPhone 실기기 release 측정 완료(연결 안 되면 "차단됨")
 - [ ] 판정 + `phase6-report.md`

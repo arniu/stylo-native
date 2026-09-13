@@ -1,0 +1,260 @@
+#!/usr/bin/env node
+// Phase 6 수집기. STYLO_BENCH 줄을 HTTP(serve) 또는 로그 파일/stdin(ingest)에서 모아 results/<platform>-<deviceKind>-<regime>[-compiler-off]-<yyyymmdd>.json에 저장하고 results/summary.md를 갱신한다.
+//   node scripts/collect.mjs serve  --platform ios --device-kind simulator --regime release [--compiler on|off] [--port 8765] [--out file] [--exit-on-done]
+//   node scripts/collect.mjs ingest --file metro.log --platform ios --device-kind simulator --regime dev
+//   node scripts/collect.mjs summary
+import { execSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const RESULTS = join(ROOT, 'results');
+mkdirSync(RESULTS, { recursive: true });
+
+function args() {
+  const a = process.argv.slice(2);
+  const cmd = a[0];
+  const o = {};
+  for (let i = 1; i < a.length; i++) {
+    if (a[i].startsWith('--')) {
+      const k = a[i].slice(2);
+      const v = a[i + 1] !== undefined && !a[i + 1].startsWith('--') ? a[++i] : 'true';
+      o[k] = v;
+    }
+  }
+  return { cmd, o };
+}
+function ymd(d = new Date()) {
+  return d.toISOString().slice(0, 10).replace(/-/g, '');
+}
+function gitCommit() {
+  try {
+    return execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().trim();
+  } catch {
+    return null;
+  }
+}
+
+// ---------- stats ----------
+export function sorted(xs) {
+  return [...xs].sort((a, b) => a - b);
+}
+export function median(xs) {
+  const s = sorted(xs);
+  if (s.length === 0) return NaN;
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+/** 선형 보간 분위수(PERCENTILE.INC): pos = q·(n−1) */
+export function quantile(xs, q) {
+  const s = sorted(xs);
+  if (s.length === 0) return NaN;
+  const pos = q * (s.length - 1);
+  const lo = Math.floor(pos);
+  const hi = Math.ceil(pos);
+  return s[lo] + (s[hi] - s[lo]) * (pos - lo);
+}
+export function summary(xs) {
+  return { n: xs.length, median: median(xs), p95: quantile(xs, 0.95), min: Math.min(...xs), max: Math.max(...xs) };
+}
+/**
+ * 노이즈 판정(phase6-report §판정 기준):
+ *  Δ = median(target) − median(baseline). 라운드별 쌍 차이(target_i − baseline_i)의 부호가 Δ와 같은 라운드 수 = same.
+ *  일관성 = same ≥ ceil(0.9·n)(n=10이면 9/10, 부호검정 양측 p≈0.021). 폭 = max(p95−median)(두 분포).
+ *  "노이즈 밖" = 일관성 AND |Δ| > 폭. 그 외는 "노이즈 이내".
+ */
+export function compare(t, b) {
+  const st = summary(t.map((s) => s.value));
+  const sb = summary(b.map((s) => s.value));
+  const delta = st.median - sb.median;
+  const byRound = new Map(b.map((s) => [s.round, s.value]));
+  let same = 0;
+  let n = 0;
+  for (const s of t) {
+    const bv = byRound.get(s.round);
+    if (bv === undefined) continue;
+    n++;
+    const d = s.value - bv;
+    if (d === 0 ? delta === 0 : Math.sign(d) === Math.sign(delta)) same++;
+  }
+  const consistent = n > 0 && same >= Math.ceil(0.9 * n);
+  const spread = Math.max(st.p95 - st.median, sb.p95 - sb.median);
+  const outside = consistent && Math.abs(delta) > spread;
+  const verdict = !outside ? 'within noise' : delta > 0 ? 'SLOWER (outside noise)' : 'faster (outside noise)';
+  return { delta, pct: sb.median !== 0 ? (delta / sb.median) * 100 : NaN, same, n, consistent, spread, verdict, target: st, baseline: sb };
+}
+
+// ---------- document ----------
+function outFile(o) {
+  if (o.out) return join(ROOT, o.out);
+  const comp = o.compiler === 'off' ? '-compiler-off' : '';
+  return join(RESULTS, `${o.platform}-${o['device-kind']}-${o.regime}${comp}-${ymd()}.json`);
+}
+function loadDoc(file, o) {
+  if (existsSync(file)) return JSON.parse(readFileSync(file, 'utf8'));
+  return {
+    schemaVersion: 1,
+    platform: o.platform,
+    deviceKind: o['device-kind'],
+    regime: o.regime,
+    compiler: o.compiler ?? 'on',
+    date: ymd(),
+    commit: gitCommit(),
+    collectedAt: new Date().toISOString(),
+    env: null,
+    scenarios: {},
+  };
+}
+function handleLine(doc, line) {
+  if (line.startsWith('STYLO_BENCH_START ')) {
+    const j = JSON.parse(line.slice('STYLO_BENCH_START '.length));
+    doc.env = j.env;
+    if (j.env && j.env.commit && doc.commit && j.env.commit !== doc.commit) console.warn(`[collect] commit mismatch: bundle ${j.env.commit} vs repo ${doc.commit}`);
+    return 'start';
+  }
+  if (line.startsWith('STYLO_BENCH ')) {
+    const j = JSON.parse(line.slice('STYLO_BENCH '.length));
+    doc.env = doc.env ?? j.env;
+    doc.scenarios[j.scenario] = { ...j, receivedAt: new Date().toISOString() };
+    return j.scenario;
+  }
+  if (line.startsWith('STYLO_BENCH_DONE')) return 'done';
+  return null;
+}
+function save(file, doc) {
+  doc.collectedAt = new Date().toISOString();
+  writeFileSync(file, JSON.stringify(doc, null, 1) + '\n');
+}
+
+// ---------- summary.md ----------
+function fmt(x, unit) {
+  if (!Number.isFinite(x)) return '—';
+  if (unit === 'bytes') return (x / 1024).toFixed(0) + ' KiB';
+  return x.toFixed(unit === 'ns' ? 1 : 2);
+}
+function docLabel(d) {
+  return `${d.platform}-${d.deviceKind}-${d.regime}${d.compiler === 'off' ? '-compiler-off' : ''}-${d.date}`;
+}
+function envTable(d) {
+  const e = d.env ?? {};
+  const h = e.hermes ?? {};
+  const rows = [
+    ['platform / deviceKind / regime', `${d.platform} / ${d.deviceKind} / ${d.regime}`],
+    ['device', `${e.deviceName ?? '?'} ${JSON.stringify(e.os ?? {})}`],
+    ['RN / React / Expo', `${e.rn} / ${e.react} / ${e.expo}`],
+    ['Hermes', `${h['OSS Release Version'] ?? '?'} build=${h['Build'] ?? '?'} bytecode=${h['Bytecode Version'] ?? '?'} staticHermes=${h['Static Hermes'] ?? '?'}`],
+    ['new arch / __DEV__ / compiler', `${e.newArch} / ${e.dev} / ${e.compilerOn === null ? 'unknown' : e.compilerOn ? 'on' : 'off'}`],
+    ['commit(bundle) / commit(repo)', `${e.commit ?? '?'} / ${d.commit ?? '?'}`],
+    ['hermes stats keys', (e.statsKeys ?? []).join(', ') || 'none'],
+    ['collected', d.collectedAt],
+  ];
+  return '| 항목 | 값 |\n|---|---|\n' + rows.map(([k, v]) => `| ${k} | ${v} |`).join('\n') + '\n';
+}
+function scenarioMd(sc) {
+  let md = `### ${sc.title} (unit ${sc.unit}, primary \`${sc.primary}\`, warmup ${sc.config.warmup} + rounds ${sc.config.rounds}, ${(sc.durationMs / 1000).toFixed(0)}s)\n\n`;
+  const metricNames = new Set();
+  for (const im of Object.values(sc.impls)) for (const s of im.samples) for (const m of Object.keys(s.metrics)) metricNames.add(m);
+  md += '| impl | label | metric | n | median | p95 | min | max | checks |\n|---|---|---|---|---|---|---|---|---|\n';
+  for (const [k, im] of Object.entries(sc.impls)) {
+    for (const m of metricNames) {
+      const xs = im.samples.map((s) => s.metrics[m]).filter((x) => typeof x === 'number');
+      if (xs.length === 0) continue;
+      const st = summary(xs);
+      const ok = im.samples.every((s) => s.check);
+      md += `| ${k} | ${im.label} | ${m} | ${st.n} | ${fmt(st.median, sc.unit)} | ${fmt(st.p95, sc.unit)} | ${fmt(st.min, sc.unit)} | ${fmt(st.max, sc.unit)} | ${ok ? 'ok' : 'FAIL'} |\n`;
+    }
+  }
+  const allocKeys = ['js_totalAllocatedBytes', 'js_numGCs', 'js_gcCPUTime', 'js_gcTime', 'js_numYGCollections'];
+  const hasAlloc = Object.values(sc.impls).some((im) => im.samples.some((s) => s.alloc));
+  if (hasAlloc) {
+    md += '\nHermes 델타(run당 median): ' + '| impl | ' + allocKeys.join(' | ') + ' |\n|---|' + allocKeys.map(() => '---').join('|') + '|\n';
+    for (const [k, im] of Object.entries(sc.impls)) {
+      const cells = allocKeys.map((ak) => {
+        const xs = im.samples.map((s) => (s.alloc ? s.alloc[ak] : undefined)).filter((x) => typeof x === 'number');
+        if (xs.length === 0) return '—';
+        const m = median(xs);
+        return ak.endsWith('Bytes') ? (m / 1024).toFixed(0) + ' KiB' : m.toFixed(ak.includes('Time') ? 3 : 1);
+      });
+      md += `| ${k} | ${cells.join(' | ')} |\n`;
+    }
+  }
+  if (sc.compare.length > 0) {
+    md += '\n| 비교(tag) | target | baseline | metric | Δ median | Δ % | 같은 부호 | 폭(p95−med) | 판정 |\n|---|---|---|---|---|---|---|---|---|\n';
+    for (const c of sc.compare) {
+      const t = sc.impls[c.target];
+      const b = sc.impls[c.baseline];
+      if (!t || !b) continue;
+      const tv = t.samples.map((s) => ({ round: s.round, value: s.metrics[c.metric] })).filter((s) => typeof s.value === 'number');
+      const bv = b.samples.map((s) => ({ round: s.round, value: s.metrics[c.metric] })).filter((s) => typeof s.value === 'number');
+      if (tv.length === 0 || bv.length === 0) continue;
+      const r = compare(tv, bv);
+      md += `| ${c.tag} | ${c.target} | ${c.baseline} | ${c.metric} | ${fmt(r.delta, sc.unit)} | ${Number.isFinite(r.pct) ? r.pct.toFixed(1) + '%' : '—'} | ${r.same}/${r.n} | ${fmt(r.spread, sc.unit)} | ${r.verdict} |\n`;
+    }
+  }
+  return md + '\n';
+}
+export function writeSummary() {
+  const files = readdirSync(RESULTS).filter((f) => f.endsWith('.json')).sort();
+  let md = '# Phase 6 benchmark summary (generated by scripts/collect.mjs summary)\n\n';
+  md += `생성: ${new Date().toISOString()}. 판정 규칙: Δ = median(target) − median(baseline); 라운드별 쌍 차이 부호가 Δ와 같은 라운드가 ≥ ceil(0.9·n)이고 |Δ| > max(p95−median)이면 "outside noise", 아니면 "within noise". 낮을수록 좋다.\n\n`;
+  for (const f of files) {
+    const d = JSON.parse(readFileSync(join(RESULTS, f), 'utf8'));
+    md += `## ${docLabel(d)} (\`${f}\`)\n\n` + envTable(d) + '\n';
+    for (const id of Object.keys(d.scenarios)) md += scenarioMd(d.scenarios[id]);
+  }
+  writeFileSync(join(RESULTS, 'summary.md'), md);
+  return files.length;
+}
+
+// ---------- commands ----------
+const { cmd, o } = args();
+if (cmd === 'summary') {
+  console.log('summary: ' + writeSummary() + ' files');
+} else if (cmd === 'ingest') {
+  for (const k of ['platform', 'device-kind', 'regime']) if (!o[k]) throw new Error('--' + k + ' required');
+  const text = o.file ? readFileSync(o.file, 'utf8') : readFileSync(0, 'utf8');
+  const file = outFile(o);
+  const doc = loadDoc(file, o);
+  let n = 0;
+  for (const raw of text.split('\n')) {
+    const idx = raw.indexOf('STYLO_BENCH');
+    if (idx < 0) continue;
+    const r = handleLine(doc, raw.slice(idx).trim());
+    if (r) n++;
+  }
+  save(file, doc);
+  writeSummary();
+  console.log(`ingested ${n} lines → ${file}`);
+} else if (cmd === 'serve') {
+  for (const k of ['platform', 'device-kind', 'regime']) if (!o[k]) throw new Error('--' + k + ' required');
+  const file = outFile(o);
+  const doc = loadDoc(file, o);
+  const port = Number(o.port ?? 8765);
+  const server = createServer((req, res) => {
+    if (req.method !== 'POST') {
+      res.writeHead(200).end('stylo bench collector\n');
+      return;
+    }
+    let body = '';
+    req.on('data', (c) => (body += c));
+    req.on('end', () => {
+      const r = handleLine(doc, body.trim());
+      if (r) {
+        save(file, doc);
+        console.log(`[collect] ${r} (${body.length} bytes) → ${file}`);
+      }
+      res.writeHead(200).end('ok');
+      if (r === 'done') {
+        writeSummary();
+        console.log('[collect] DONE; summary.md updated');
+        if (o['exit-on-done']) server.close(() => process.exit(0));
+      }
+    });
+  });
+  server.listen(port, '0.0.0.0', () => console.log(`[collect] listening on 0.0.0.0:${port} → ${file}`));
+} else {
+  console.log('usage: collect.mjs serve|ingest|summary [--platform ios|android --device-kind simulator|emulator|device --regime release|dev --compiler on|off --port 8765 --out file --file log --exit-on-done]');
+  process.exit(1);
+}

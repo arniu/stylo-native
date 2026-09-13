@@ -1,0 +1,58 @@
+# Phase 6 결과 파일 스키마 (`apps/benchmark/results/*.json`)
+
+이 JSON은 이후 회귀 테스트의 baseline이다. 수집: `scripts/collect.mjs`(serve = HTTP POST 수신, ingest = 로그 파일에서 `STYLO_BENCH` 줄 추출). 요약: `node scripts/collect.mjs summary` → `summary.md`.
+
+파일명: `<platform>-<deviceKind>-<regime>[-compiler-off]-<yyyymmdd>.json` (예: `ios-simulator-release-20260914.json`, `ios-device-release-20260914.json`, `android-emulator-release-20260914.json`, `ios-simulator-dev-20260914.json`). 같은 이름이면 시나리오 단위로 덮어쓴다(`receivedAt`).
+
+```jsonc
+{
+  "schemaVersion": 1,
+  "platform": "ios", "deviceKind": "simulator", "regime": "release", "compiler": "on", "date": "20260914",
+  "commit": "<git short hash at collection>", "collectedAt": "ISO",
+  "env": {                       // 앱이 런타임에 수집(STYLO_BENCH_START / 각 시나리오 줄)
+    "platform": "ios", "os": { "systemName": "iOS", "osVersion": "26.5", "interfaceIdiom": "phone" }, // Android: Model, Brand, Release
+    "deviceName": "…", "executionEnvironment": "bare|storeClient",
+    "rn": "0.86.3", "react": "19.2.3", "expo": "57.0.22",
+    "hermes": { "OSS Release Version": "…", "Build": "…", "Bytecode Version": 0, "Static Hermes": "…" }, // HermesInternal.getRuntimeProperties()
+    "newArch": true, "dev": false, "compilerOn": true, "commit": "<EXPO_PUBLIC_BENCH_COMMIT at bundle time>",
+    "statsKeys": ["js_totalAllocatedBytes", …]   // HermesInternal.getInstrumentedStats() 키(없으면 null)
+  },
+  "scenarios": {
+    "S2": {
+      "v": 1, "scenario": "S2", "title": "…", "unit": "ms|ns|bytes", "primary": "render", "lowerIsBetter": true,
+      "config": { "warmup": 2, "rounds": 10 },
+      "compare": [{ "target": "d", "baseline": "b", "metric": "render", "tag": "parity" }],
+      "impls": {
+        "a": { "label": "StyleSheet.create", "samples": [
+          { "round": 0, "metrics": { "render": 12.3, "mount": 20.1 }, "steps": [/* 단계형만 */], "alloc": { "js_totalAllocatedBytes": 0, … } | null, "check": true, "note": "…" }
+        ] }
+      },
+      "env": { … }, "startedAt": "ISO", "durationMs": 0, "receivedAt": "ISO"
+    }
+  }
+}
+```
+
+## 측정 정의
+
+- `render`(S2) / 단계 값(S3·S4·S5 `steps`): `performance.now()` setState 직전(t0) → 그 commit의 마지막 `useLayoutEffect`. JS 렌더 + Fabric shadow tree commit + Yoga layout 포함, native mount(main thread) 제외. release는 `ReactFabric-prod`라 `Profiler.onRender`가 없다.
+- `mount`(S2): t0 → 마지막 `onLayout`(컨테이너 + 마지막 항목, 2건). layout 이벤트 전달까지.
+- S3 `total` = 50 tick 합, `perTick` = 중앙값. S4 `total` = 20 flip 합. S5 `first` = 1번째 전환(light→dark, cold: run마다 `createTheme`로 새 handle), `second` = 3번째 전환(→dark, warm), `perSwitch` = 2~20번째 중앙값.
+- S1 `ms` = 500 sheets 생성. S8 `ms` = 200 sheets 모듈 `require`(copy 3개 = 표본 3개). S7 = Hermes stats 델타(bytes, 강제 GC 없음 → churn 후 근사). H7/H10/H11/H12 `ns` = ns/op(1e6 반복).
+- `alloc`: run 전후 `HermesInternal.getInstrumentedStats()` 숫자 키 델타(S6).
+- `check`: 정확성(S4/S5는 렌더된 값을 layout effect에서 기록해 검증, compiler on/off 비교용).
+
+## 절차
+
+warm-up 2 라운드 + 측정 10 라운드(S8은 0+3, S7은 0+1). 각 라운드에서 impl 순서를 회전(A/B/A/B interleave). run 사이 unmount 후 150ms 대기(강제 GC 불가). median·p95(선형 보간)·노이즈 판정은 `collect.mjs`가 계산(`summary.md` 상단에 규칙).
+
+## 실행
+
+```
+# 수집기(호스트 LAN IP 확인: ipconfig getifaddr en0)
+node scripts/collect.mjs serve --platform ios --device-kind simulator --regime release --exit-on-done
+# 앱(번들 시점 환경변수)
+EXPO_PUBLIC_BENCH_AUTORUN=1 EXPO_PUBLIC_BENCH_HOST=<ip>:8765 EXPO_PUBLIC_BENCH_COMMIT=$(git rev-parse --short HEAD) npx expo run:ios --configuration Release
+# 부분 실행(예: compiler off S4): EXPO_PUBLIC_BENCH_ONLY=S4
+# 로그에서 수집(dev/Metro, logcat, os_log): node scripts/collect.mjs ingest --file log.txt --platform … --device-kind … --regime …
+```
