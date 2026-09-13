@@ -9,7 +9,7 @@
 - [x] **iOS 시뮬레이터 release 측정 완료** — iPhone 17 Pro 시뮬레이터(iOS 26.5), `npx expo run:ios --configuration Release`, compiler on 13개 시나리오 전부(`results/ios-simulator-release-20260914.json`) + compiler off S3·S4·S5·H10·H12(`results/ios-simulator-release-compiler-off-20260914.json`, app.json은 다시 on으로 복원). 모든 `check` ok(compiler on/off 정확성 게이트 통과). 수치는 results/와 report에만.
 - [x] **Android 에뮬레이터 release 측정 완료** — AVD `Galaxy_S24_Ultra_API_35`(Android 15, arm64, google_apis), `expo run:android`는 메모리 부족으로 중단돼 `./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon`(JDK 18 x86_64, 12분)로 APK만 빌드 → 에뮬레이터 부팅 → `adb install` → `am start`. 13개 시나리오 전부(`results/android-emulator-release-20260914.json`), 모든 `check` ok. 수집 host는 `10.0.2.2:8765`. H13은 호스트에서 `node scripts/h13-tsc.mjs 5` → `results/h13-tsc-20260914.json`(TS 6.0 `baseUrl` deprecated 에러 → 스크립트에서 제거).
 - [x] **iPhone 실기기 release 측정: 차단됨** — 측정 직전 재확인(`xcrun xctrace list devices` → Devices Offline, `devicectl list devices` → unavailable, USB 미인식). 실기기 수치 없음. 연결되면 `results/README.md`의 실행 절차대로 `--device` 빌드만 하면 된다.
-- [ ] 판정 + `phase6-report.md`
+- [x] **판정 + `phase6-report.md` 작성 완료** — 게이트 3개 미발동, H1·H2·H3·H8·H11 pass, H5 부분 pass, H4·H7·H10·H12·H13 fail(조치는 결정만 기록, 미구현), H6·H9·H14 미측정, 실기기 차단됨. 질문 4개는 report §10. Phase 6 종료(PHASE6_DONE).
 
 ## 확인된 환경 사실(사전 작업·측정 중)
 
