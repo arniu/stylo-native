@@ -1,7 +1,7 @@
 # AGENTS.md — stylo-native 저장소 작업 규칙
 
 이 파일이 프로젝트 규칙의 본문이다. `CLAUDE.md`는 이 파일을 참조하는 한 줄만 둔다.
-설계 진입 자료는 `docs/design/README.md`(결정 로그 D1~D73은 변경 금지, 새 결정은 사용자 질문으로).
+설계 진입 자료는 `docs/design/README.md`(결정 로그 D1~D83은 변경 금지, 새 결정은 사용자 질문으로).
 
 ## 레이아웃
 
@@ -41,7 +41,7 @@ docs/design/                설계 문서(README.md가 유일한 진입 자료)
 3. **`CLAUDE.md`는 `AGENTS.md`를 참조하는 한 줄만.**
 4. **pure JS · `npx expo install` 호환.** native 코드 없음, `peerDependencies: { react: '*', 'react-native': '>=0.82' }`, react-native deep import 금지(공개 `StyleSheet`만, `src/core/rn.ts` 한 모듈).
 5. **우선순위 고정**: 1 runtime perf, 2 allocation, 3 RN 호환, 4 예측 가능성, 5 타입, 6 DX, 7 기능 수.
-6. **변경 금지 결정(README §2 D1~D73)은 재논의하지 않는다.** 새 결정이 필요하면 사용자 질문으로 올린다. 문서 간 불일치는 README §9에 추가한다.
+6. **변경 금지 결정(README §2 D1~D83)은 재논의하지 않는다.** 새 결정이 필요하면 사용자 질문으로 올린다. 문서 간 불일치는 README §9에 추가한다.
 7. **compiler on·off 양쪽 정확성.** Expo(compiler on)와 RN CLI(off, inlineRequires) 두 regime에서 같은 동작.
 8. **dev/release 분리 테스트.** dev Proxy·HMR stash·freeze는 release에 없으므로 두 경로를 따로 테스트한다(`__DEV__` 분기).
 9. **정책값은 정책값으로 표기**(sweep 64, defConstructions 500, variant size 256, sheet keys 64, live themes 64).

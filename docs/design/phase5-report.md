@@ -26,7 +26,7 @@
 | 1 | factory overload 제약 | `S extends SheetInput` | `S extends FactorySheetInput`(= `Record<string, Style \| VariantDecl \| fn \| Record<string, unknown>>`) | V9 프로브: RN 0.86 실제 타입에서 오타 리터럴이 제약을 못 만족해 S가 제약 자체로 후퇴, 오타 미검출. 위 제약이 오타 검출·리터럴 유지·variants 추론을 동시에 만족 |
 | 2 | brand 필드 | `private declare readonly __stylo: R` | `private readonly __stylo!: R` | bob babel preset의 flow-strip-types가 `declare` 필드를 거부. 초기화자 없는 필드는 Babel 7 TS 플러그인이 제거해 런타임 필드 없음(산출 JS 확인). Babel 8 이전 시 재확인 필요 |
 | 3 | **V13(iii) 공개 phantom** | 문제 시 `readonly __r?: R` 병행(Phase 4 §8 #8) | **적용.** `ThemedSheet<R>`에 `readonly __r?: R` 추가 | 산출 d.ts에서 private 멤버 타입이 소거되어 `ThemedSheet<A> = b as ThemedSheet<B>`가 에러가 아니었다(tsc 프로브 통과로 확인). d.ts 패치 실험으로 phantom이 상호 할당만 막고(TS2322) 오타 검출·spread 강등(V13(ii))은 그대로임을 확인한 뒤 소스에 반영. 런타임 필드 없음(`lib/**/global.js`에 `__r` 없음), `prewarm`의 `ReadonlyArray<ThemedSheet<unknown>>` 공변 유지 |
-| 4 | **dev/release 분기(DCE)** | `__DEV__` 분기(README 규율 8) | `env.ts`의 `DEV` 상수 → 각 모듈에서 `__DEV__` 직접 분기 + dev 모듈 지연 로드 `const dev: typeof import('./dev') = __DEV__ ? require('./dev') : (null as never)` | 첫 iOS release export에서 W1 문구와 `[stylo]` 문구가 번들에 남았다(cross-module 상수 `_env.DEV`는 Metro가 접지 못함). Metro는 `__DEV__`를 리터럴로 인라인하고 상수 접기로 `require` 호출을 지우므로 `dev.js`가 의존성 그래프에서 빠진다. 결과: iOS·web release 번들에서 `[stylo]` 0건, 소스맵에 `dev.js` 없음. 대가: `process.env.NODE_ENV` 폴백이 사라져 Metro 밖 번들러는 `__DEV__`를 정의해야 한다(§8 질문 1) |
+| 4 | **dev/release 분기(DCE)** | `__DEV__` 분기(README 규율 8) | `env.ts`의 `DEV` 상수 → 각 모듈에서 `__DEV__` 직접 분기 + dev 모듈 지연 로드 `const dev: typeof import('./dev') = __DEV__ ? require('./dev') : (null as never)` | 첫 iOS release export에서 W1 문구와 `[stylo]` 문구가 번들에 남았다(cross-module 상수 `_env.DEV`는 Metro가 접지 못함). Metro는 `__DEV__`를 리터럴로 인라인하고 상수 접기로 `require` 호출을 지우므로 `dev.js`가 의존성 그래프에서 빠진다. 결과: iOS·web release 번들에서 `[stylo]` 0건, 소스맵에 `dev.js` 없음. 대가: `process.env.NODE_ENV` 폴백이 사라져 Metro 밖 번들러는 `__DEV__`를 정의해야 한다(§8 결정 1) |
 | 5 | 런타임 클래스명 | `ThemedDef` | `ThemedSheet`(공개 d.ts와 동일), `G.ThemedDef` 슬롯 키는 유지, `G.ThemeHandle` 슬롯 추가(두 copy 간 W23 `instanceof`) | Phase 4 §8 #13 |
 | 6 | dev 상태 저장 | — | `defIds`/`lastRaw`/`warnedObjects`(WeakMap), `createdHandles`(WeakSet), `staticSeq` | def/handle 객체에 dev 필드를 붙이지 않아 shape 불변 |
 | 7 | Jest web 프로젝트 | jsdom | `testEnvironment: node`(SSR만) | React 19 서버 렌더가 jsdom에서 `MessageChannel` 미정의. V8 목적(SSR sheet 검사)에는 부합 |
@@ -96,7 +96,7 @@ RNW SSR 제약(테스트 헤더에서 옮김): 서버에서는 `<ThemeProvider t
 ## 6. 미구현 목록(범위 11, Phase 5 밖)
 
 - positional overload(`VariantFnOf` 확장 지점만 있음), compound variants, 런타임 차원(breakpoint 등), `apps/example`.
-- `defineThemes` 없이 themed `useStyles` 호출 시 전용 메시지 없음(`G.store.initial`에서 TypeError) — §8 질문 2.
+- `defineThemes` 없이 themed `useStyles` 호출 시 전용 메시지 없음(`G.store.initial`에서 TypeError) — §8 결정 2(Phase 6 사전 작업의 W25로 해결).
 - `store+theme` 동시 지정 JS 경고(§5).
 - Android 에뮬레이터는 compiler off 조합만 실행(compiler on은 iOS·web에서 확인).
 
@@ -109,11 +109,13 @@ RNW SSR 제약(테스트 헤더에서 옮김): 서버에서는 `<ThemeProvider t
 - **regime 전환**: `app.json` → `expo.experiments.reactCompiler`, dev/release는 `expo export`(release) vs `expo start`(dev). release 실기기 측정은 Phase 6에서.
 - **명령**(AGENTS.md): 라이브러리 변경 시 `pack` → `fixtures/*`에서 `npm uninstall stylo-native && npm install ../stylo-native.tgz && npm test`(같은 버전 tarball은 npm 캐시가 재사용하므로 uninstall 필요) → export 후 `[stylo]` grep 0건 확인.
 
-## 8. 사용자에게 물을 질문(≤ 4)
+## 8. 사용자 결정(확정)
 
-1. **`__DEV__` 직접 분기의 대가.** `process.env.NODE_ENV` 폴백을 없앴으므로 Metro 밖(webpack/Next.js 등에서 RNW)에서는 `__DEV__`를 DefinePlugin으로 정의해야 한다(RN 생태계 관례). 이대로 두고 README에 요구사항으로 적을까, 아니면 각 모듈에 `typeof __DEV__ === 'boolean' ? __DEV__ : process.env.NODE_ENV !== 'production'` 폴백(Metro에서는 동일하게 접힘)을 넣을까? 권장: 전자.
-2. **`defineThemes` 전 themed `useStyles`.** 현재 dev/release 모두 `TypeError`(메시지 없음). dev 전용 메시지(W25 후보, throw)를 추가할까? 24개 목록 변경이라 결정 필요. 권장: 추가.
-3. **공개 phantom `readonly __r?: R`.** 자동완성에 `__r`이 보이는 대가로 `ThemedSheet<A>`↔`ThemedSheet<B>` 상호 할당을 막았다(Phase 4 §8 #8 대안 그대로). 확정할까, 아니면 소거를 감수하고 되돌릴까? 권장: 확정.
-4. **Phase 6 regime 매트릭스.** 이번엔 iOS on/off · web on/off · Android off를 확인했다. Phase 6 벤치는 실기기 release만 요구하는데, Android compiler on까지 매 시나리오 4조합 × 3플랫폼을 돌릴지, iOS release 실기기 + Android release 실기기 두 조합으로 고정할지? 권장: 후자(compiler on/off는 정확성 게이트로만 iOS에서).
+2026-09-14 사용자 확정. README §2 D74~D77로 등재(변경 금지).
+
+1. **`__DEV__` 직접 분기 유지**(D74). `process.env.NODE_ENV` 폴백은 넣지 않는다. Metro 밖(webpack/Next.js/Vite 등)에서 react-native-web으로 쓸 때 `__DEV__`를 define해야 한다는 요구사항은 `packages/stylo-native/README.md`에 명시했다(Phase 6 사전 작업에서 반영 완료).
+2. **`defineThemes` 전 themed `useStyles`/`resolveStyles` → dev 전용 W25 throw**(D75). dev 메시지는 25개. Phase 6 사전 작업에서 구현·Jest 1개 완료(`src/core/dev.ts` `w25NoThemes`).
+3. **공개 phantom `readonly __r?: R` 확정**(D76). §2 #3 그대로, 되돌리지 않는다.
+4. **Phase 6 regime**(D77): iPhone 실기기 release 본 측정 + Android 에뮬레이터 release·iOS 시뮬레이터 release 참고 측정. compiler on/off는 iOS에서 정확성 게이트로만 확인하고 성능 매트릭스는 compiler on으로 고정. 4조합 × 3플랫폼은 하지 않는다.
 
 PHASE5_DONE

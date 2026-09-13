@@ -162,20 +162,22 @@ iOS 시뮬레이터 release에서 compiler off로 S3·S4·S5·H10·H12를 재실
 
 | 가설 | README 조치 | 이 보고서의 기록 |
 |---|---|---|
-| H2 pass | `prewarm` main export(D61) | 불필요. prewarm은 `stylo-native/core` 유지 |
-| H3 pass | positional overload(D20 확장) | 불필요. 단 compiler off 실기기 재측정 후 재확인 |
-| H4 fail | dedupe 제거(기본 off) | **결정 요청(§10 Q1)**. 제거 시 `__setDedupe` 스위치와 canonical 비교 코드(`src/core/dedupe.ts`)가 대상 |
+| H2 pass | `prewarm` main export(D61) | 불필요. prewarm은 `stylo-native/core` 유지(README D82) |
+| H3 pass | positional overload(D20 확장) | 불필요. 단 compiler off 실기기 재측정 후 재확인(README D82) |
+| H4 fail | dedupe 제거(기본 off) | **결정됨(§10 결정 1 = README D78)**: 실기기 static 90% 재측정 후 판단, 그때까지 유지. 제거 시 `__setDedupe` 스위치와 canonical 비교 코드(`src/core/dedupe.ts`)가 대상 |
 | H7 fail(micro) | 미기재 | 문서화만: "같은 factory의 theme별 sheet를 한 컴포넌트에서 교대로 읽는 패턴은 단일 sheet 반복보다 느릴 수 있다(원인 미확정)". 실제 `useStyles`는 렌더당 한 theme만 읽으므로 hot path 영향은 계산상 없음 |
-| H10·H12 fail(micro) | H10: index 재사용(D41) 재검토 / H12: 미기재 | **결정 요청(§10 Q3)**. 시나리오 규모 환산 비용은 S3 1회당 합계 ≤ 2.6 ms(0.2% 미만)로 게이트에 보이지 않음 |
-| H13 fail | `ValidSheet`를 factory overload에만, `Resolve` 단순화 검토 | **결정 요청(§10 Q2)**. 후속 phase 후보 |
+| H10·H12 fail(micro) | H10: index 재사용(D41) 재검토 / H12: 미기재 | **결정됨(§10 결정 3 = README D80)**: 비가시로 문서화·종결, 비교 유지. 시나리오 규모 환산 비용은 S3 1회당 합계 ≤ 2.6 ms(0.2% 미만)로 게이트에 보이지 않음 |
+| H13 fail | `ValidSheet`를 factory overload에만, `Resolve` 단순화 검토 | **결정됨(§10 결정 2 = README D79)**: 다음 executing step, 수용 기준 check time 1.5배 이내 |
 | H6·H9·H14 미측정 | — | H6는 dev regime 1회 측정으로 닫을 수 있음(§5). H9는 Reanimated 설치가 전제. H14는 내비게이션 스택 시나리오 추가가 전제 |
 
-## 10. 사용자에게 물을 질문(≤ 4)
+## 10. 사용자 결정(확정)
 
-1. **H4(dedupe 효과 없음)**: README 조치대로 dedupe를 제거(기본 off)할지, 아니면 static 키 비율이 더 높은 sheet(예: 90%)로 한 번 더 측정한 뒤 결정할지?
-2. **H13(tsc 2.4×, instantiations 5.7×)**: `ValidSheet`를 factory overload에만 적용하고 `Resolve`를 단순화하는 타입 작업을 다음 phase로 넣을지? 수용 기준(예: check time a 대비 1.5× 이내)을 정해주면 같은 스크립트로 판정한다.
-3. **H10·H12(microbench fail, 시나리오 비가시)**: `instanceof` → data-property tag 비교, handle 비교 제거(D41 재검토)를 시도할지, 아니면 "시나리오 규모에서 비가시"로 문서화하고 닫을지?
-4. **실기기**: iPhone을 연결해 본 측정을 이 세션 이후 별도 단계로 할지(§7 절차 그대로), 아니면 시뮬레이터/에뮬레이터 결과로 Phase 6 종결을 인정할지?
+2026-09-14 사용자 확정. README §2 D78~D81로 등재(변경 금지). 구현은 이 보고서에서 하지 않았다.
+
+1. **H4(dedupe)**(D78): 지금 제거하지 않는다. iPhone 실기기 측정 시 static 키 90% sheet 시나리오로 dedupe on/off를 재측정하고, 그때도 효과가 없으면 제거한다(기본 off가 아니라 코드 삭제: `__setDedupe` 스위치와 `src/core/dedupe.ts`의 canonical 비교). 그때까지 현재 코드 유지.
+2. **H13(tsc)**(D79): 다음 단계(executing step)에서 `ValidSheet`를 factory overload에만 적용하고 `Resolve`를 단순화한다. 수용 기준은 같은 `scripts/h13-tsc.mjs`로 `StyleSheet.create` 프로젝트 대비 check time 1.5배 이내.
+3. **H10·H12(microbench fail)**(D80): "시나리오 규모에서 비가시(S3 1회당 합계 2.6 ms 미만)"로 문서화하고 종결. `instanceof` brand와 `slot.handle === h` 비교는 유지한다.
+4. **실기기**(D81): 재검토 게이트 판정(3개 미발동)은 시뮬레이터/에뮬레이터 결과로 인정한다. iPhone 실기기 측정은 기기 연결 시 §7 절차로 별도 실행하며, S3 iOS compiler on과 S4 compiler off를 우선 재확인한다.
 
 ## 부록 A. 생성 표(`results/*.json` → primary median/p95 + 모든 비교 행)
 
