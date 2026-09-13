@@ -77,6 +77,7 @@ export function buildSlot(def: ThemedSheet<unknown>, h: ThemeHandle): object {
     if (__DEV__) dev.w3ReleasedSelected(h);
     return buildSheet(def, h, false); // detached: 캐시 미기록, 매 렌더 재빌드
   }
+  if (__DEV__ && G.store === undefined) dev.w25NoThemes();
   const initial = G.store!.initial;
   if (def.canonical === undefined && h !== initial) buildSlot(def, initial); // canonical 결정성
   return buildSheet(def, h, true);

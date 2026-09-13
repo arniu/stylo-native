@@ -7,7 +7,7 @@
 
 ```
 packages/stylo-native/      라이브러리(pure JS, react-native-builder-bob: CJS + ESM + .d.ts)
-  src/core/                 React 없는 core(레지스트리·ThemedSheet·build/fill/dedupe·dev Proxy·HMR·타입)
+  src/core/                 React 없는 core(레지스트리·ThemedSheet·build/fill/dedupe·dev Proxy·HMR·타입). dev 메시지는 W1~W25(W1~W24 = Phase 4 §7.5, W25 = Phase 6 사전 작업: defineThemes 전 themed 해석 시 dev throw)
   src/react/                adapter(ThemeProvider bridge, useStyles, useTheme, ThemeContext)
   src/index.ts              main entry `stylo-native` = core 재export(resolveStyles·__resetForTests·prewarm 제외) + adapter
   src/core/index.ts         `stylo-native/core` entry(React import 없음; react-native의 StyleSheet만 src/core/rn.ts 한 모듈에 격리)
@@ -31,7 +31,7 @@ docs/design/                설계 문서(README.md가 유일한 진입 자료)
 | Jest(native + web 프로젝트) | `corepack yarn workspace stylo-native test` |
 | React Compiler 스냅샷만 | `corepack yarn workspace stylo-native test --selectProjects native -t compiler` |
 | tarball 검증(두 Jest preset) | `corepack yarn workspace stylo-native pack --out ../../fixtures/stylo-native.tgz` 후 `fixtures/*`에서 `npm uninstall stylo-native && npm install ../stylo-native.tgz && npm test`(같은 버전의 tarball은 npm 캐시가 재사용하므로 uninstall이 필요) |
-| 벤치 앱 | `cd apps/benchmark && npx expo-doctor && npx expo start` (iOS: `i`, web: `w`) |
+| 벤치 앱 | `cd apps/benchmark && npx expo-doctor && npx expo start` (iOS: `i`, web: `w`). 라이브러리 소스를 바꾸면 앱이 `lib/`를 읽으므로 먼저 `build` |
 | React Compiler on/off | `apps/benchmark/app.json` → `expo.experiments.reactCompiler` |
 
 ## 규율(docs/design/README.md §8 요약, 변경 금지)

@@ -21,7 +21,10 @@ export function useStyles(def: object): unknown {
   }
   let h = useContext(ThemeContext);
   if (h === null) {
-    if (__DEV__) G.dev!.themedRenderedOnce = true;
+    if (__DEV__) {
+      if (G.store === undefined) dev.w25NoThemes();
+      G.dev!.themedRenderedOnce = true;
+    }
     h = G.store!.initial; // 가변 _current는 절대 아님
   }
   const slots = def.slots;

@@ -1,4 +1,4 @@
-// Phase 4 §7.5 dev 메시지 24개(W1~W24) + Phase 3 §4.2 dev Proxy. 이 모듈의 함수는 전부 `if (__DEV__)` 아래에서만 호출된다(호출 모듈은 `__DEV__ ? require('./dev') : null`로 지연 로드).
+// Phase 4 §7.5 dev 메시지 24개(W1~W24) + Phase 6 사전 작업 W25 + Phase 3 §4.2 dev Proxy. 이 모듈의 함수는 전부 `if (__DEV__)` 아래에서만 호출된다(호출 모듈은 `__DEV__ ? require('./dev') : null`로 지연 로드).
 import { G } from './global';
 import type { ThemedSheet, ThemeHandle } from './global';
 import type { DevState, VariantShape } from './internal';
@@ -239,6 +239,13 @@ export function w23NotAHandle(): never {
 export function w24DuplicateName(name: string): never {
   throw new Error(
     `[stylo] createTheme(): a theme named "${name}" already exists. Release it first or use another name.`,
+  );
+}
+
+/** Phase 6 사전 작업: defineThemes 전에 themed useStyles/resolveStyles가 호출됨(release는 검사 없음 → G.store에서 TypeError). */
+export function w25NoThemes(): never {
+  throw new Error(
+    '[stylo] A themed sheet was resolved before defineThemes() ran. Call defineThemes({ ... }, initialName) once at module scope, before the first render or resolveStyles().',
   );
 }
 

@@ -1,4 +1,4 @@
-/** Phase 4 §7.5 dev 메시지 24개: 트리거 조건과 1회성. 전부 non-throwing(throw는 W10·W11·W12·W21·W23·W24만). */
+/** Phase 4 §7.5 dev 메시지 24개 + Phase 6 W25: 트리거 조건과 1회성. 전부 non-throwing(throw는 W10·W11·W12·W21·W23·W24·W25만). */
 import React from 'react';
 import { View } from 'react-native';
 import { render, act } from '@testing-library/react-native';
@@ -22,7 +22,7 @@ const errs = () => err.mock.calls.map((c) => String(c[0]));
 const warns = () => warn.mock.calls.map((c) => String(c[0]));
 const stylo = (m: string[]) => m.filter((x) => x.startsWith('[stylo]'));
 
-describe('dev messages W1~W24', () => {
+describe('dev messages W1~W25', () => {
   test('W1 themed def에서 키 직접 읽기 → error 1회(def,key), undefined', () => {
     const s = createStyleSheet((t) => ({ card: { color: t.colors.fg } })) as unknown as Record<string, unknown>;
     expect(s.card).toBeUndefined();
@@ -331,5 +331,19 @@ describe('dev messages W1~W24', () => {
       '[stylo] createTheme(): a theme named "light" already exists. Release it first or use another name.',
     );
     expect(G.nextIndex).toBe(before);
+  });
+
+  test('W25 defineThemes 전 themed useStyles / resolveStyles → throw', async () => {
+    const msg =
+      '[stylo] A themed sheet was resolved before defineThemes() ran. Call defineThemes({ ... }, initialName) once at module scope, before the first render or resolveStyles().';
+    const styles = createStyleSheet((t) => ({ card: { backgroundColor: t.colors.bg } }));
+    expect(() => resolveStyles(styles, new G.ThemeHandle(0, 'detached', light))).toThrow(msg);
+    function C() {
+      const s = useStyles(styles);
+      return <View style={s.card} />;
+    }
+    await expect(render(<C />)).rejects.toThrow(msg);
+    defineThemes({ light, dark }, 'light');
+    await render(<C />); // defineThemes 이후에는 정상
   });
 });
