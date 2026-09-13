@@ -42,7 +42,6 @@ function gen(kind) {
         compilerOptions: {
           strict: true, jsx: 'react-jsx', module: 'ESNext', moduleResolution: 'Bundler', target: 'ES2022', lib: ['ES2022'],
           noEmit: true, skipLibCheck: true, types: [], customConditions: ['react-native'],
-          baseUrl: '.',
           paths: {
             'react-native': [join(ROOT, 'node_modules/react-native')],
             react: [join(ROOT, 'node_modules/@types/react')],

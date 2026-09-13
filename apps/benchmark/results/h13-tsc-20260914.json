@@ -1,0 +1,83 @@
+{
+ "sheets": 500,
+ "keys": 10,
+ "themes": 3,
+ "runs": 5,
+ "tsc": "Version 6.0.3",
+ "result": {
+  "a": [
+   {
+    "checkTime": 2.03,
+    "totalTime": 2.5,
+    "instantiations": 157949,
+    "types": 74591,
+    "memoryK": 208235
+   },
+   {
+    "checkTime": 1.97,
+    "totalTime": 2.31,
+    "instantiations": 157949,
+    "types": 74591,
+    "memoryK": 208570
+   },
+   {
+    "checkTime": 1.92,
+    "totalTime": 2.23,
+    "instantiations": 157949,
+    "types": 74591,
+    "memoryK": 208771
+   },
+   {
+    "checkTime": 1.9,
+    "totalTime": 2.21,
+    "instantiations": 157949,
+    "types": 74591,
+    "memoryK": 208760
+   },
+   {
+    "checkTime": 1.92,
+    "totalTime": 2.24,
+    "instantiations": 157949,
+    "types": 74591,
+    "memoryK": 208791
+   }
+  ],
+  "d": [
+   {
+    "checkTime": 4.57,
+    "totalTime": 5.01,
+    "instantiations": 897659,
+    "types": 88913,
+    "memoryK": 246497
+   },
+   {
+    "checkTime": 4.52,
+    "totalTime": 4.89,
+    "instantiations": 897659,
+    "types": 88913,
+    "memoryK": 248471
+   },
+   {
+    "checkTime": 4.58,
+    "totalTime": 4.96,
+    "instantiations": 897659,
+    "types": 88913,
+    "memoryK": 247745
+   },
+   {
+    "checkTime": 4.46,
+    "totalTime": 4.82,
+    "instantiations": 897659,
+    "types": 88913,
+    "memoryK": 245658
+   },
+   {
+    "checkTime": 4.74,
+    "totalTime": 5.12,
+    "instantiations": 897659,
+    "types": 88913,
+    "memoryK": 247204
+   }
+  ]
+ }
+}
