@@ -1,0 +1,84 @@
+{
+  "project": "stylo-native",
+  "phase": "competitors",
+  "steps": [
+    {
+      "step": 0,
+      "name": "bench-harness-package",
+      "status": "pending",
+      "read_docs": [
+        "docs/PRD.md",
+        "docs/ARCHITECTURE.md",
+        "docs/adr/ADR-014.md",
+        "docs/adr/ADR-013.md",
+        "apps/benchmark/results/README.md",
+        "apps/benchmark/scripts/collect.mjs",
+        "apps/benchmark/scripts/check-gates.mjs",
+        "apps/benchmark/src/bench/harness.tsx",
+        "apps/benchmark/src/scenarios/bench/index.ts",
+        "docs/conventions/expo.md",
+        "docs/conventions/react.md",
+        "docs/conventions/typescript.md"
+      ]
+    },
+    {
+      "step": 1,
+      "name": "bench-nativewind",
+      "status": "pending",
+      "read_docs": [
+        "docs/PRD.md",
+        "docs/ARCHITECTURE.md",
+        "docs/adr/ADR-014.md",
+        "docs/adr/ADR-013.md",
+        "apps/benchmark/app.json",
+        "apps/benchmark/results/README.md",
+        "packages/bench-harness/src/index.ts",
+        "packages/bench-harness/scripts/collect.mjs",
+        "apps/benchmark/src/scenarios/bench/s2-mount.tsx",
+        "apps/benchmark/src/scenarios/bench/s3-rerender.tsx",
+        "apps/benchmark/src/scenarios/bench/s4-variant.tsx",
+        "apps/benchmark/src/scenarios/bench/s5-theme.tsx",
+        "apps/benchmark/src/scenarios/bench/BenchScreen.tsx",
+        "docs/conventions/expo.md",
+        "docs/conventions/react.md",
+        "docs/conventions/typescript.md"
+      ]
+    },
+    {
+      "step": 2,
+      "name": "bench-unistyles",
+      "status": "pending",
+      "read_docs": [
+        "docs/PRD.md",
+        "docs/ARCHITECTURE.md",
+        "docs/adr/ADR-014.md",
+        "docs/adr/ADR-013.md",
+        "apps/bench-nativewind/app.json",
+        "apps/bench-nativewind/results/README.md",
+        "packages/bench-harness/src/index.ts",
+        "packages/bench-harness/scripts/collect.mjs",
+        "apps/benchmark/src/scenarios/bench/s4-variant.tsx",
+        "apps/benchmark/src/scenarios/bench/s5-theme.tsx",
+        "docs/conventions/expo.md",
+        "docs/conventions/react.md",
+        "docs/conventions/typescript.md"
+      ]
+    },
+    {
+      "step": 3,
+      "name": "competitor-summary",
+      "status": "pending",
+      "read_docs": [
+        "docs/PRD.md",
+        "docs/ARCHITECTURE.md",
+        "docs/adr/ADR-014.md",
+        "docs/adr/ADR-013.md",
+        "packages/bench-harness/scripts/collect.mjs",
+        "apps/benchmark/results/README.md",
+        "apps/bench-nativewind/results/README.md",
+        "apps/bench-unistyles/results/README.md",
+        "docs/conventions/typescript.md"
+      ]
+    }
+  ]
+}

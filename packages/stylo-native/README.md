@@ -1,6 +1,6 @@
 # stylo-native
 
-`StyleSheet.create`와 같은 정적 sheet, theme 전용 hook(`useStyles`), 선언형 variants를 pure JS로 제공하는 React Native 스타일 라이브러리(prototype). 설계 문서는 `docs/design/README.md`.
+`StyleSheet.create`와 같은 정적 sheet, theme 전용 hook(`useStyles`), 선언형 variants를 pure JS로 제공하는 React Native 스타일 라이브러리(prototype).
 
 ```ts
 import { createStyleSheet, defineThemes, ThemeProvider, useStyles, variants } from 'stylo-native';
@@ -33,4 +33,3 @@ function Card() {
 
 - `defineThemes`는 앱에서 정확히 1회, module scope. 그 전에 themed sheet를 해석하면 dev에서 throw(W25).
 - SSR(react-native-web)에서는 request-scoped `<ThemeProvider theme={handle}>`만 쓰고 `store.set`을 호출하지 않는다.
-- dev 메시지(W1~W25)·release 동작 차이는 `docs/design/phase4-public-api.md` §7.5와 `docs/design/phase6-report.md`를 본다.

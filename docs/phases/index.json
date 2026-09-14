@@ -1,0 +1,24 @@
+{
+  "phases": [
+    {
+      "dir": "0-v1-hardening",
+      "status": "pending"
+    },
+    {
+      "dir": "1-measurement",
+      "status": "pending"
+    },
+    {
+      "dir": "2-competitors",
+      "status": "pending"
+    },
+    {
+      "dir": "3-example",
+      "status": "pending"
+    },
+    {
+      "dir": "4-device",
+      "status": "pending"
+    }
+  ]
+}

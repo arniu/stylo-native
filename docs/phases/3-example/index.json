@@ -1,0 +1,65 @@
+{
+  "project": "stylo-native",
+  "phase": "example",
+  "steps": [
+    {
+      "step": 0,
+      "name": "example-app-scaffold",
+      "status": "pending",
+      "read_docs": [
+        "docs/PRD.md",
+        "docs/ARCHITECTURE.md",
+        "docs/adr/ADR-002.md",
+        "docs/adr/ADR-011.md",
+        "docs/adr/ADR-010.md",
+        "docs/adr/ADR-015.md",
+        "packages/stylo-native/README.md",
+        "apps/benchmark/src/theme.ts",
+        "apps/benchmark/package.json",
+        "docs/conventions/expo.md",
+        "docs/conventions/react.md",
+        "docs/conventions/typescript.md"
+      ]
+    },
+    {
+      "step": 1,
+      "name": "example-basic-screens",
+      "status": "pending",
+      "read_docs": [
+        "docs/PRD.md",
+        "docs/ARCHITECTURE.md",
+        "docs/adr/ADR-003.md",
+        "docs/adr/ADR-004.md",
+        "docs/adr/ADR-002.md",
+        "docs/adr/ADR-011.md",
+        "packages/stylo-native/README.md",
+        "apps/example/src/theme.ts",
+        "apps/example/app/_layout.tsx",
+        "apps/benchmark/src/scenarios/smoke/SmokeScreen.tsx",
+        "docs/conventions/expo.md",
+        "docs/conventions/react.md",
+        "docs/conventions/typescript.md"
+      ]
+    },
+    {
+      "step": 2,
+      "name": "example-advanced-screens",
+      "status": "pending",
+      "read_docs": [
+        "docs/PRD.md",
+        "docs/ARCHITECTURE.md",
+        "docs/adr/ADR-006.md",
+        "docs/adr/ADR-015.md",
+        "docs/adr/ADR-002.md",
+        "docs/adr/ADR-003.md",
+        "packages/stylo-native/README.md",
+        "apps/example/src/theme.ts",
+        "apps/example/app/_layout.tsx",
+        "apps/example/__tests__",
+        "docs/conventions/expo.md",
+        "docs/conventions/react.md",
+        "docs/conventions/typescript.md"
+      ]
+    }
+  ]
+}

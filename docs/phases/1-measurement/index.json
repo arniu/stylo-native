@@ -1,0 +1,81 @@
+{
+  "project": "stylo-native",
+  "phase": "measurement",
+  "steps": [
+    {
+      "step": 0,
+      "name": "s9-static90-scenario",
+      "status": "pending",
+      "read_docs": [
+        "docs/PRD.md",
+        "docs/ARCHITECTURE.md",
+        "docs/adr/ADR-009.md",
+        "docs/adr/ADR-013.md",
+        "docs/adr/ADR-007.md",
+        "apps/benchmark/results/README.md",
+        "apps/benchmark/src/bench/harness.tsx",
+        "apps/benchmark/src/bench/types.ts",
+        "apps/benchmark/src/scenarios/bench/s5-theme.tsx",
+        "apps/benchmark/src/scenarios/bench/index.ts",
+        "docs/conventions/expo.md",
+        "docs/conventions/react.md",
+        "docs/conventions/typescript.md"
+      ]
+    },
+    {
+      "step": 1,
+      "name": "h6-dev-regime",
+      "status": "pending",
+      "read_docs": [
+        "docs/PRD.md",
+        "docs/ARCHITECTURE.md",
+        "docs/adr/ADR-013.md",
+        "docs/adr/ADR-008.md",
+        "apps/benchmark/results/README.md",
+        "apps/benchmark/scripts/collect.mjs",
+        "docs/conventions/expo.md",
+        "docs/conventions/react.md",
+        "docs/conventions/typescript.md"
+      ]
+    },
+    {
+      "step": 2,
+      "name": "h9-reanimated",
+      "status": "pending",
+      "read_docs": [
+        "docs/PRD.md",
+        "docs/ARCHITECTURE.md",
+        "docs/adr/ADR-014.md",
+        "docs/adr/ADR-013.md",
+        "docs/adr/ADR-008.md",
+        "apps/benchmark/results/README.md",
+        "apps/benchmark/scripts/collect.mjs",
+        "apps/benchmark/src/scenarios/bench/s5-theme.tsx",
+        "apps/benchmark/src/scenarios/bench/s9-dedupe90.tsx",
+        "apps/benchmark/src/scenarios/bench/index.ts",
+        "docs/conventions/expo.md",
+        "docs/conventions/react.md",
+        "docs/conventions/typescript.md"
+      ]
+    },
+    {
+      "step": 3,
+      "name": "h14-nav-stack",
+      "status": "pending",
+      "read_docs": [
+        "docs/PRD.md",
+        "docs/ARCHITECTURE.md",
+        "docs/adr/ADR-014.md",
+        "docs/adr/ADR-013.md",
+        "docs/adr/ADR-002.md",
+        "apps/benchmark/results/README.md",
+        "apps/benchmark/scripts/check-gates.mjs",
+        "apps/benchmark/src/scenarios/bench/s10-reanimated.tsx",
+        "apps/benchmark/src/scenarios/bench/index.ts",
+        "docs/conventions/expo.md",
+        "docs/conventions/react.md",
+        "docs/conventions/typescript.md"
+      ]
+    }
+  ]
+}
