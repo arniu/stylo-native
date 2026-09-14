@@ -41,6 +41,7 @@
 - `mount`(S2): t0 → 마지막 `onLayout`(컨테이너 + 마지막 항목, 2건). layout 이벤트 전달까지.
 - S3 `total` = 50 tick 합, `perTick` = 중앙값. S4 `total` = 20 flip 합. S5 `first` = 1번째 전환(light→dark, cold: run마다 `createTheme`로 새 handle), `second` = 3번째 전환(→dark, warm), `perSwitch` = 2~20번째 중앙값.
 - S9 `first`/`second` = S5와 같은 전환 측정(1번째·3번째 →dark)이나 sheet 키의 90%가 theme를 읽지 않는 static 값(중첩 객체·배열 포함)이고, run마다 `__resetForTests()` 후 run 전용 `defineThemes`·def로 캐시가 빈 상태에서 시작해 dedupe on(`d-on`) vs off(`d-off`, `__setDedupe`)를 비교한다(H4 실기기 재판정용).
+- S10 `mount` = t0→마지막 `onLayout`(컨테이너 + 마지막 카드), 100 animated card(Reanimated `Animated.View` + `useAnimatedStyle`, 카드마다 shared value 1개) × def 50개, light↔dark 전환 ×4(run마다 `createTheme(dark)`). `first`/`switch` = 1번째(→dark cold)·2번째(→light warm) 전환의 t0→commit(S5 `steps`와 같은 창). `settleFirst`/`settle` = 같은 전환의 t0→passive effect 뒤 microtask(release에서 worklet 캡처 객체의 직렬화가 일어나는 microtask 다음이라 캡처 비용을 포함). impl: `whole-sheet-*` = worklet이 `useStyles` 결과 `s` 전체를 캡처, `primitives-*` = 렌더에서 뽑은 `s.card.backgroundColor` 문자열만 캡처(deps `[s]`); `-s` = 키 8개, `-l` = 키 48개(전부 theme color를 읽어 dedupe 공유 없음). `check` = 카드 0의 `useAnimatedReaction`이 UI 런타임에서 읽은 캡처 값이 기대 theme의 card 색과 같은지(H9). worklets의 serializable cache가 객체 identity 기준이라 stylo의 안정 identity 덕에 warm 전환은 cache hit이며 cold(`settleFirst`)만 sheet 크기를 탄다.
 - S1 `ms` = 500 sheets 생성. S8 `ms` = 200 sheets 모듈 `require`(copy 3개 = 표본 3개). S7 = Hermes stats 델타(bytes, 강제 GC 없음 → churn 후 근사). H7/H10/H11/H12 `ns` = ns/op(1e6 반복).
 - `alloc`: run 전후 `HermesInternal.getInstrumentedStats()` 숫자 키 델타(S6).
 - `check`: 정확성(S4/S5는 렌더된 값을 layout effect에서 기록해 검증, compiler on/off 비교용).
@@ -64,4 +65,5 @@ EXPO_PUBLIC_BENCH_AUTORUN=1 EXPO_PUBLIC_BENCH_HOST=<ip>:8765 EXPO_PUBLIC_BENCH_C
 # 부분 실행(예: compiler off S4): EXPO_PUBLIC_BENCH_ONLY=S4
 # dev regime(H6): serve --regime dev + EXPO_PUBLIC_BENCH_ONLY=S2,S3,S4,S5 npx expo run:ios (Debug 기본 구성 = Metro dev 번들)
 # 로그에서 수집(dev/Metro, logcat, os_log): node scripts/collect.mjs ingest --file log.txt --platform … --device-kind … --regime …
+# gate 3개 판정(S3 d vs b total, S4 d vs a total, S5 d vs b second; SLOWER (outside noise)이거나 시나리오·impl이 없으면(missing) exit 1): node scripts/check-gates.mjs results/<file>.json
 ```

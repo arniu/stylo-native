@@ -7,7 +7,7 @@ import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RESULTS = join(ROOT, 'results');
@@ -211,52 +211,56 @@ export function writeSummary() {
 }
 
 // ---------- commands ----------
-const { cmd, o } = args();
-if (cmd === 'summary') {
-  console.log('summary: ' + writeSummary() + ' files');
-} else if (cmd === 'ingest') {
-  for (const k of ['platform', 'device-kind', 'regime']) if (!o[k]) throw new Error('--' + k + ' required');
-  const text = o.file ? readFileSync(o.file, 'utf8') : readFileSync(0, 'utf8');
-  const file = outFile(o);
-  const doc = loadDoc(file, o);
-  let n = 0;
-  for (const raw of text.split('\n')) {
-    const idx = raw.indexOf('STYLO_BENCH');
-    if (idx < 0) continue;
-    const r = handleLine(doc, raw.slice(idx).trim());
-    if (r) n++;
-  }
-  save(file, doc);
-  writeSummary();
-  console.log(`ingested ${n} lines → ${file}`);
-} else if (cmd === 'serve') {
-  for (const k of ['platform', 'device-kind', 'regime']) if (!o[k]) throw new Error('--' + k + ' required');
-  const file = outFile(o);
-  const doc = loadDoc(file, o);
-  const port = Number(o.port ?? 8765);
-  const server = createServer((req, res) => {
-    if (req.method !== 'POST') {
-      res.writeHead(200).end('stylo bench collector\n');
-      return;
+// CLI 진입부는 이 파일이 main module일 때만 실행한다(다른 스크립트가 compare 등을 import할 때 argv를 해석하지 않도록).
+if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+function main() {
+  const { cmd, o } = args();
+  if (cmd === 'summary') {
+    console.log('summary: ' + writeSummary() + ' files');
+  } else if (cmd === 'ingest') {
+    for (const k of ['platform', 'device-kind', 'regime']) if (!o[k]) throw new Error('--' + k + ' required');
+    const text = o.file ? readFileSync(o.file, 'utf8') : readFileSync(0, 'utf8');
+    const file = outFile(o);
+    const doc = loadDoc(file, o);
+    let n = 0;
+    for (const raw of text.split('\n')) {
+      const idx = raw.indexOf('STYLO_BENCH');
+      if (idx < 0) continue;
+      const r = handleLine(doc, raw.slice(idx).trim());
+      if (r) n++;
     }
-    let body = '';
-    req.on('data', (c) => (body += c));
-    req.on('end', () => {
-      const r = handleLine(doc, body.trim());
-      if (r) {
-        save(file, doc);
-        console.log(`[collect] ${r} (${body.length} bytes) → ${file}`);
+    save(file, doc);
+    writeSummary();
+    console.log(`ingested ${n} lines → ${file}`);
+  } else if (cmd === 'serve') {
+    for (const k of ['platform', 'device-kind', 'regime']) if (!o[k]) throw new Error('--' + k + ' required');
+    const file = outFile(o);
+    const doc = loadDoc(file, o);
+    const port = Number(o.port ?? 8765);
+    const server = createServer((req, res) => {
+      if (req.method !== 'POST') {
+        res.writeHead(200).end('stylo bench collector\n');
+        return;
       }
-      res.writeHead(200).end('ok');
-      if (r === 'done') {
-        writeSummary();
-        console.log('[collect] DONE; summary.md updated');
-        if (o['exit-on-done']) server.close(() => process.exit(0));
-      }
+      let body = '';
+      req.on('data', (c) => (body += c));
+      req.on('end', () => {
+        const r = handleLine(doc, body.trim());
+        if (r) {
+          save(file, doc);
+          console.log(`[collect] ${r} (${body.length} bytes) → ${file}`);
+        }
+        res.writeHead(200).end('ok');
+        if (r === 'done') {
+          writeSummary();
+          console.log('[collect] DONE; summary.md updated');
+          if (o['exit-on-done']) server.close(() => process.exit(0));
+        }
+      });
     });
-  });
-  server.listen(port, '0.0.0.0', () => console.log(`[collect] listening on 0.0.0.0:${port} → ${file}`));
-} else {
-  console.log('usage: collect.mjs serve|ingest|summary [--platform ios|android --device-kind simulator|emulator|device --regime release|dev --compiler on|off --port 8765 --out file --file log --exit-on-done]');
-  process.exit(1);
+    server.listen(port, '0.0.0.0', () => console.log(`[collect] listening on 0.0.0.0:${port} → ${file}`));
+  } else {
+    console.log('usage: collect.mjs serve|ingest|summary [--platform ios|android --device-kind simulator|emulator|device --regime release|dev --compiler on|off --port 8765 --out file --file log --exit-on-done]');
+    process.exit(1);
+  }
 }
