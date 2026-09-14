@@ -56,6 +56,10 @@ warm-up 2 라운드 + 측정 10 라운드(S8은 0+3, S7은 0+1). 각 라운드�
 - `ios-simulator-dev` = Metro dev 번들(`__DEV__` true), dev Proxy·sheet freeze·HMR stash·dev 검사 포함, Hermes 비최적화 바이트코드. release 파일(`ios-simulator-release-*`)과 수치 비교 금지. 용도는 "dev에서 벤치마크하지 말 것"의 근거와 dev/release 차이가 dev Proxy·freeze로 설명되는지 확인(H6)이며, 판정은 dev regime 안에서의 d vs b compare 결과만 기록한다(S2/S3/S4/S5, `expo run:ios` Debug 구성).
 - `H6(ios-simulator-dev): S3 d vs b = within noise(노이즈 이내), S5 second d vs b = within noise(노이즈 이내)`.
 
+## device regime (`ios-device-release`)
+
+- `ios-device-release` = iPhone 실기기 release 빌드(`expo run:ios --device --configuration Release`, embedded bundle, `collect.mjs serve --device-kind device`)의 본 측정 regime. 실기기 이름·iOS 버전·Hermes 정보는 JSON `env`에 있다. 전체 시나리오는 compiler on 파일(`ios-device-release-<date>.json`)에, compiler off 재확인(`ios-device-release-compiler-off-<date>.json`, `EXPO_PUBLIC_BENCH_ONLY=S3,S4,S5,S9`)은 S3·S4·S5·S9만. 시뮬레이터·에뮬레이터 파일과 절대값 비교 금지(같은 regime·같은 기기끼리만).
+
 ## 실행
 
 ```

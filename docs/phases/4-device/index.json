@@ -21,7 +21,7 @@
     {
       "step": 1,
       "name": "device-release-measurement",
-      "status": "pending",
+      "status": "completed",
       "read_docs": [
         "docs/PRD.md",
         "docs/ARCHITECTURE.md",
@@ -34,7 +34,10 @@
         "docs/conventions/expo.md",
         "docs/conventions/react.md",
         "docs/conventions/typescript.md"
-      ]
+      ],
+      "started_at": "2026-09-14T22:50:55+0900",
+      "summary": "iPhone 실기기(ios-device-release) 측정 완료 — 라이브러리·시나리오·하네스 코드 변경 없음. 산출물: results/ios-device-release-20260914.json(compiler on, 16개 시나리오 S1/S8/S2/S3/S3p/S3t/S4/S5/S7/S9/S10/S11/H7/H10/H11/H12, check 전부 ok, env: iPhone iOS 26.6.1, commit c6d0e34), results/ios-device-release-compiler-off-20260914.json(S3/S4/S5/S9), summary.md 재생성, results/README.md에 device regime 절 추가. 판정(수치는 JSON·summary.md에만): check-gates 두 파일 모두 gate1(S3 d vs b total)·gate2(S4 d vs a total)·gate3(S5 d vs b second) within noise → 아키텍처 재검토 불발동. 다음 step 근거: S9 H4/90(second·first) d-on vs d-off는 on·off 파일 모두 within noise, S5 H4 dedupe off vs on(perSwitch·first)도 within noise(D78 dedupe 판정용); S4 compiler off d vs a(total·perFlip) within noise(D82 positional 재확인용). app.json reactCompiler는 true로 복원(diff 없음). 재측정 시 절차·제약: (1) ios/는 gitignore라 로컬 pbxproj에 DEVELOPMENT_TEAM=7PHD899AY4를 넣어 뒀음(없으면 비대화형 Expo가 첫 identity·다른 팀을 골라 이 기기 profile이 없음), (2) `npx expo run:ios --device 00008101-00040D181A80001E --configuration Release --no-bundler`(Wi-Fi 설치 정상, Metro 안 남김), (3) 앱은 마지막 시나리오(S9)와 STYLO_BENCH_DONE을 거의 동시에 POST해 Wi-Fi에서 작은 DONE이 먼저 도착하므로 --exit-on-done에 의존하지 말고 수집 로그에 마지막 시나리오 줄이 찍힌 뒤 수집기를 직접 종료하고 summary를 재생성할 것, (4) 끝나면 devicectl로 기기 앱 process terminate.",
+      "capture_candidate": "Expo CLI `expo run:ios --device`는 비대화형(non-TTY) 모드에서 app.json `ios.appleTeamId`나 저장된 developmentCodeSigningId를 읽기 전에 `security find-identity`의 첫 identity를 그대로 써서, 기기 profile이 없는 다른 개인 팀으로 서명하려 든다(예상: appleTeamId가 우선 / 실제: resolveCertificateSigningIdentityAsync가 !isInteractive()면 ids[0] 조기 반환). 해결: 빌드 전에 pbxproj에 DEVELOPMENT_TEAM(+CODE_SIGN_STYLE Automatic)을 넣어 두면 isCodeSigningConfigured가 true라 identity 선택 자체를 건너뛴다(`@expo/cli/build/src/run/ios/codeSigning/xcodeCodeSigning.js`의 setAutoCodeSigningInfoForPbxproj로 동일 형식 기록 가능)."
     },
     {
       "step": 2,
