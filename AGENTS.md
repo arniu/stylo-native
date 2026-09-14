@@ -36,6 +36,7 @@ docs/.harness/              렌더러 입력(prd-input.json만 커밋, 나머지
 | Jest(native + web 프로젝트) | `corepack yarn workspace stylo-native test` |
 | React Compiler 스냅샷만 | `corepack yarn workspace stylo-native test --selectProjects native -t compiler` |
 | tarball 검증(두 Jest preset) | `corepack yarn workspace stylo-native pack --out ../../fixtures/stylo-native.tgz` 후 `fixtures/*`에서 `npm uninstall stylo-native && npm install ../stylo-native.tgz && npm test`(같은 버전의 tarball은 npm 캐시가 재사용하므로 uninstall이 필요) |
+| tarball PM 호환 검증(npm 필수, bun·pnpm은 있으면) | `node scripts/verify-install.mjs [--keep]` — yarn pack → 임시 프로젝트에 npm/bun/pnpm 설치 후 `stylo-native`·`stylo-native/core` 해석(require → CJS, `--conditions=react-native` → ESM) 확인 |
 | 벤치 앱 | `cd apps/benchmark && npx expo-doctor && npx expo start` (iOS: `i`, web: `w`). 라이브러리 소스를 바꾸면 앱이 `lib/`를 읽으므로 먼저 `build` |
 | 벤치 수집·요약 | `apps/benchmark/results/README.md`의 절차(`node scripts/collect.mjs serve|ingest|summary`, regime 태그 필수) |
 | React Compiler on/off | `apps/benchmark/app.json` → `expo.experiments.reactCompiler` |

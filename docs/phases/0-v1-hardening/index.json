@@ -97,7 +97,7 @@
     {
       "step": 4,
       "name": "publish-prep",
-      "status": "pending",
+      "status": "completed",
       "read_docs": [
         "docs/PRD.md",
         "docs/ARCHITECTURE.md",
@@ -107,7 +107,10 @@
         "packages/stylo-native/README.md",
         "packages/stylo-native/README.ko.md",
         "docs/conventions/typescript.md"
-      ]
+      ],
+      "started_at": "2026-09-14T15:22:32+0900",
+      "summary": "npm 배포 준비 완료(publish 미실행). 생성: packages/stylo-native/LICENSE·루트 LICENSE(MIT 전문, Copyright (c) 2026 TaekyungHa, 두 파일 동일), packages/stylo-native/CHANGELOG.md(Keep a Changelog, `## 0.1.0 - 2026-09-14` 최초 공개 범위, 수치 없음, files 미등록), scripts/verify-install.mjs(Node ESM). 수정: packages/stylo-native/package.json — `git remote get-url origin`(https://github.com/onepunch-tk/stylo-native.git)에서 도출한 repository{type git, url git+https://github.com/onepunch-tk/stylo-native.git, directory packages/stylo-native}·homepage(#readme)·bugs(/issues)·keywords 12개 추가; version 0.1.0·files(src·lib·README.ko.md + 테스트 제외 패턴)·exports·peerDependencies 무변경. AGENTS.md 명령 표에 `node scripts/verify-install.mjs [--keep]` 행 추가. verify-install 동작: corepack yarn pack → 시스템 temp 아래 npm/bun/pnpm probe 프로젝트({name probe, private})에 tarball 설치(npm `--legacy-peer-deps --no-audit --no-fund`, bun `add --omit=peer`, pnpm은 `npx --yes pnpm add` + probe 디렉터리의 pnpm-workspace.yaml `autoInstallPeers: false`) → `require.resolve` 2건이 lib/commonjs, `node --conditions=react-native --input-type=module`의 `import.meta.resolve` 2건이 lib/module인지 확인(peer 미설치라 import 없음) → PM별 한 줄 출력; npm은 필수(probe·install 실패 = failed), bun·pnpm은 바이너리 없음 또는 install 실패 시 skipped(둘 다 `--omit=peer`/auto-install off여도 registry에서 peer manifest를 해석하므로 오프라인이면 install이 실패함), 해석 불일치는 어느 PM이든 failed → exit 1; `--keep` 없으면 temp 삭제. 검증: AC 통과(npm publish --dry-run 161 files = LICENSE·README.md·README.ko.md·package.json + lib/·src/, docs/·.claude·apps/·fixtures/·__tests__·__typetests__·CHANGELOG 0건, repository/license 경고 없음; verify-install npm 11.6.2·bun 1.3.14·pnpm 12.4.1 모두 ok), 실패 경로 확인(bun 부재 → skipped, 가짜 registry → bun·pnpm skipped·npm ok·exit 0, 기대 경로 변조 → 3개 failed·exit 1, temp 잔존 0), 라이브러리 tsc·Jest 12 suites/66 tests 통과. 선택 확인(AC 아님): fixtures/jest-expo에서 `npx expo install ../stylo-native.tgz`(expo CLI 57.0.24)는 tarball 경로를 패키지명으로 인식하지 못해 package.json에 `\"undefined\": \"../stylo-native.tgz\"`를 쓰고 설치하지 않음 → package.json 복구 후 AGENTS.md 경로대로 `npm uninstall stylo-native && npm install ../stylo-native.tgz && npm test`로 1 suite 통과. 다음 step 제약·알려진 사실: (1) yarn 4 `pack`은 `files`와 무관하게 CHANGELOG*를 항상 포함하므로 verify-install·fixtures가 쓰는 yarn tarball에는 CHANGELOG.md가 들어가고 npm publish tarball에는 들어가지 않는다(exclude 불가, 실제 publish는 npm이라 AC 기준 충족). (2) `exports` 순서상 CJS `require.resolve`는 `--conditions=react-native`여도 lib/commonjs를 고르므로 react-native → ESM 확인은 `import.meta.resolve`로만 가능하다(Metro의 import 문 해석과 같은 조건 집합). (3) pnpm 12에서 `--config.auto-install-peers=false`는 무시된다(`add --config`가 config-dependency 플래그) — pnpm-workspace.yaml `autoInstallPeers: false`를 쓴다. (4) docs/ARCHITECTURE.md 루트 트리에는 LICENSE·scripts/·CHANGELOG.md가 아직 없다(렌더 문서, 이 step 범위 밖).",
+      "capture_candidate": "Node/npm 패키지 exports 검증: `exports`가 `types → require → react-native → default` 순서일 때 `node --conditions=react-native -e \"require.resolve(...)\"`가 react-native 조건(ESM)을 고를 것으로 예상했지만(expected), CJS 해석은 항상 `require` 조건을 포함하고 객체 키 순서대로 첫 매칭을 취하므로 여전히 CJS 경로가 나왔다(found) — 번들러(Metro의 import 문)가 고르는 경로를 Node로 재현하려면 `node --conditions=<cond> --input-type=module -e \"import.meta.resolve(...)\"`처럼 ESM 해석기를 써야 하고, 같은 실험에서 pnpm 12는 CLI `--config.auto-install-peers=false`를 무시하고(`add --config`가 config-dependency 플래그로 바뀜) 프로젝트의 pnpm-workspace.yaml `autoInstallPeers: false`만 존중하며, yarn 4 `pack`은 `files`와 무관하게 CHANGELOG*를 항상 tarball에 넣는다(npm은 넣지 않음)."
     }
   ],
   "created_at": "2026-09-14T14:42:51+0900"

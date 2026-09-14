@@ -2,7 +2,30 @@
   "name": "stylo-native",
   "version": "0.1.0",
   "description": "StyleSheet-parity themed styles and declared variants for React Native (pure JS)",
+  "keywords": [
+    "react-native",
+    "expo",
+    "stylesheet",
+    "styles",
+    "style",
+    "theme",
+    "theming",
+    "variants",
+    "typescript",
+    "hermes",
+    "new-architecture",
+    "react-native-web"
+  ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/onepunch-tk/stylo-native.git",
+    "directory": "packages/stylo-native"
+  },
+  "homepage": "https://github.com/onepunch-tk/stylo-native#readme",
+  "bugs": {
+    "url": "https://github.com/onepunch-tk/stylo-native/issues"
+  },
   "main": "./lib/commonjs/index.js",
   "module": "./lib/module/index.js",
   "types": "./lib/typescript/commonjs/index.d.ts",
