@@ -52,7 +52,7 @@ docs/.harness/              렌더러 입력(prd-input.json만 커밋, 나머지
 ## 규율(변경 금지; 근거는 ADR)
 
 1. **fact / hypothesis 분리.** 소스로 검증된 것만 [fact]. 측정 안 된 수치·성능 주장은 전부 가설 + 측정 방법(ADR-013).
-2. **측정 안 된 수치 금지.** 실기기 release 측정 전에는 어떤 성능 수치도 사실로 쓰지 않는다. 판정(pass/fail/노이즈 이내)은 regime 태그와 함께 쓰되 수치는 `apps/benchmark/results/`의 JSON·summary.md에만 둔다. 외부 vendor 수치는 출처와 함께 "vendor 측정"으로만. 문서·PR·코멘트·보고서·README 모두 해당(ADR-013).
+2. **측정 안 된 수치 금지.** 실기기 release 측정 파일은 있다(`apps/benchmark/results/ios-device-release-*.json`, 판정은 같은 디렉터리의 `device-verdicts.md`). 그래도 성능 수치는 여전히 `apps/benchmark/results/`의 JSON·summary.md에만 두고, 문서·PR·코멘트·보고서·README에는 판정(pass/fail/노이즈 이내)만 regime 태그와 함께 쓴다. 측정 안 된 수치·성능 주장은 사실로 쓰지 않는다. 외부 vendor 수치는 출처와 함께 "vendor 측정"으로만(ADR-013).
 3. **`CLAUDE.md`는 `AGENTS.md`를 참조하는 한 줄만.**
 4. **pure JS · `npx expo install` 호환.** native 코드 없음, `peerDependencies: { react: '*', 'react-native': '>=0.82' }`, react-native deep import 금지(공개 `StyleSheet`만, `src/core/rn.ts` 한 모듈)(ADR-010).
 5. **우선순위 고정**: 1 runtime perf, 2 allocation, 3 RN 호환, 4 예측 가능성, 5 타입, 6 DX, 7 기능 수(PRD §1.4, ADR-007).
