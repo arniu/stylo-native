@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { createStyleSheet, useStyles, useTheme, variants, type StylesOf } from 'stylo-native';
-import * as core from 'stylo-native/core';
 import { dark, light, store } from '../../theme';
 
 // static: createStyleSheet(obj) === obj (StyleSheet.create 그대로)
@@ -29,9 +28,6 @@ const styles = createStyleSheet((t) => ({
 type Sheet = StylesOf<typeof styles>;
 type Entry = { theme: 'light' | 'dark' | '?'; s: Sheet; marker: object };
 type Check = { name: string; ok: boolean };
-
-type DevInfo = { version: string; hasModuleHot: boolean; liveDefinitions: number };
-const devInfo = (core as unknown as { __devInfo?: () => DevInfo }).__devInfo;
 
 function evaluate(entries: readonly Entry[]): Check[] {
   const checks: Check[] = [];
@@ -83,8 +79,6 @@ export function SmokeScreen() {
       platform: Platform.OS,
       dev: __DEV__,
       hermes: (globalThis as { HermesInternal?: unknown }).HermesInternal != null,
-      hasModuleHot: devInfo ? devInfo().hasModuleHot : null,
-      liveDefinitions: devInfo ? devInfo().liveDefinitions : null,
     };
     console.log('STYLO_SMOKE ' + JSON.stringify(info));
     setResult({ checks, compilerOn, renders: entries.length });
@@ -127,9 +121,6 @@ export function SmokeScreen() {
         <Text style={s.text}>theme: {themeName}</Text>
         <Text style={s.text}>platform: {Platform.OS} · __DEV__: {String(__DEV__)} · hermes: {String(hermes)}</Text>
         <Text style={s.text}>compiler: {result === null ? '?' : result.compilerOn ? 'on' : 'off'} · renders: {result?.renders ?? '?'}</Text>
-        <Text style={s.text}>
-          hasModuleHot: {devInfo ? String(devInfo().hasModuleHot) : 'n/a'} · liveDefinitions: {devInfo ? String(devInfo().liveDefinitions) : 'n/a'}
-        </Text>
       </View>
       <View style={[s.card, staticSheet.row]}>
         <Pressable style={s.button({ tone: 'primary' })} onPress={() => store.set(themeName === 'dark' ? 'light' : 'dark')}>

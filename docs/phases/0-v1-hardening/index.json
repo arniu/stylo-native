@@ -46,7 +46,7 @@
     {
       "step": 2,
       "name": "dev-finalize",
-      "status": "pending",
+      "status": "completed",
       "read_docs": [
         "docs/PRD.md",
         "docs/ARCHITECTURE.md",
@@ -58,7 +58,10 @@
         "packages/stylo-native/src/__tests__/dev-messages.test.tsx",
         "docs/conventions/react.md",
         "docs/conventions/typescript.md"
-      ]
+      ],
+      "started_at": "2026-09-14T15:06:01+0900",
+      "summary": "(a) W26 추가. packages/stylo-native/src/core/dev.ts — `export function w26StoreAndTheme(instance: object): void`(`onceFor(instance, 'W26')`, console.error, non-throwing; 문구 '[stylo] <ThemeProvider> received both \"store\" and \"theme\"; \"theme\" is used and the store is ignored. Pass only one of them.'), 헤더 카탈로그 W1~W26. packages/stylo-native/src/react/ThemeProvider.ts — `if (__DEV__ && store !== undefined && theme !== undefined) dev.w26StoreAndTheme(instance.current)` 1줄(instance ref 초기화 직후, useLayoutEffect 전); 런타임 우선순위(theme prop 우선, store 구독은 그대로)·release 경로 무변경, dev 접근은 기존 `__DEV__ ? require('../core/dev') : null` 지연 로드. src/__tests__/dev-messages.test.tsx — describe 'dev messages W1~W26', W26 테스트(`// @ts-expect-error`로 store+theme 동시 렌더 → error 정확히 1회, 같은 인스턴스 재렌더 추가 호출 없음, 렌더된 card === resolveStyles(styles, handles.dark).card); 분기 제거 시 실패함을 확인. (b) `__devInfo` 제거. src/core/index.ts — export와 전용 import(hasModuleHot·G·VERSION) 삭제; env.ts(hasModuleHot→theme.ts)·version.ts(VERSION→global.ts)는 유지. apps/benchmark/src/scenarios/smoke/SmokeScreen.tsx — `import * as core`·DevInfo 타입·devInfo·STYLO_SMOKE 로그의 hasModuleHot/liveDefinitions 필드·표시 행 삭제(다른 PASS/FAIL 검사 유지; 하류 소비처 없음). 표기 갱신: AGENTS.md(W1~W26), docs/ARCHITECTURE.md entry 표(/core 목록에서 `__devInfo` 제거). 검증: build·stylo-native tsc·Jest 12 suites/66 tests·benchmark tsc 통과, src·lib(typescript+module+commonjs)·apps/benchmark/src에 `__devInfo` 0건. 다음 step 제약: /core 공개 표면 = createStyleSheet·resolveStyles·variants·defineThemes·createTheme·releaseTheme·prewarm·__resetForTests·__setDedupe + 타입(src/core/index.ts가 정본); main entry는 무변경. dev 메시지는 W1~W26, throw는 7종 그대로. 패키지 README(W1~W25 표기 포함)는 step 3에서 전면 재작성한다. docs/PRD.md의 'W1~W25(+W26 예정)' 문구는 렌더 문서라 건드리지 않았다.",
+      "capture_candidate": "tsconfig `stripInternal: true`인 라이브러리에서 `@internal` JSDoc이 붙은 export를 제거할 때 `.d.ts`(lib/typescript) grep으로 제거를 검증할 수 있을 것으로 예상했지만(expected), stripInternal은 선언 emit에서만 그 심볼을 지우고 Babel/tsc JS 산출(lib/module·commonjs)에는 함수가 그대로 export돼 있어 제거 전에도 .d.ts grep은 이미 0건이었다(found) — 런타임 표면 제거는 .d.ts가 아니라 JS 산출물(또는 소스) grep으로 확인해야 한다."
     },
     {
       "step": 3,

@@ -1,4 +1,4 @@
-/** dev 메시지 W1~W25: 트리거 조건과 1회성. 전부 non-throwing(throw는 W10·W11·W12·W21·W23·W24·W25만). */
+/** dev 메시지 W1~W26: 트리거 조건과 1회성. 전부 non-throwing(throw는 W10·W11·W12·W21·W23·W24·W25만). */
 import React from 'react';
 import { View } from 'react-native';
 import { render, act } from '@testing-library/react-native';
@@ -22,7 +22,7 @@ const errs = () => err.mock.calls.map((c) => String(c[0]));
 const warns = () => warn.mock.calls.map((c) => String(c[0]));
 const stylo = (m: string[]) => m.filter((x) => x.startsWith('[stylo]'));
 
-describe('dev messages W1~W25', () => {
+describe('dev messages W1~W26', () => {
   test('W1 themed def에서 키 직접 읽기 → error 1회(def,key), undefined', () => {
     const s = createStyleSheet((t) => ({ card: { color: t.colors.fg } })) as unknown as Record<string, unknown>;
     expect(s.card).toBeUndefined();
@@ -345,5 +345,31 @@ describe('dev messages W1~W25', () => {
     await expect(render(<C />)).rejects.toThrow(msg);
     defineThemes({ light, dark }, 'light');
     await render(<C />); // defineThemes 이후에는 정상
+  });
+
+  test('W26 store와 theme 동시 지정 → error 1회(인스턴스), throw 없음, theme 우선; 같은 인스턴스 재렌더는 조용함', async () => {
+    const { store, handles } = defineThemes({ light, dark }, 'light');
+    const styles = createStyleSheet((t) => ({ card: { backgroundColor: t.colors.bg } }));
+    let rendered: object | undefined;
+    function C() {
+      const s = useStyles(styles);
+      rendered = s.card;
+      return <View style={s.card} />;
+    }
+    function Root() {
+      const [, force] = React.useState(0);
+      React.useEffect(() => force(1), []); // 같은 Provider 인스턴스 재렌더
+      return (
+        // @ts-expect-error store와 theme 동시 지정은 판별 유니언이 막는다 — JS·as any 경로의 런타임 경고를 검증
+        <ThemeProvider store={store} theme={handles.dark}>
+          <C />
+        </ThemeProvider>
+      );
+    }
+    await render(<Root />);
+    expect(stylo(errs())).toEqual([
+      '[stylo] <ThemeProvider> received both "store" and "theme"; "theme" is used and the store is ignored. Pass only one of them.',
+    ]);
+    expect(rendered).toBe(resolveStyles(styles, handles.dark).card);
   });
 });

@@ -1,4 +1,4 @@
-// dev 메시지 카탈로그(W1~W25) + dev Proxy. 이 모듈의 함수는 전부 `if (__DEV__)` 아래에서만 호출된다(호출 모듈은 `__DEV__ ? require('./dev') : null`로 지연 로드).
+// dev 메시지 카탈로그(W1~W26) + dev Proxy. 이 모듈의 함수는 전부 `if (__DEV__)` 아래에서만 호출된다(호출 모듈은 `__DEV__ ? require('./dev') : null`로 지연 로드).
 import { G } from './global';
 import type { ThemedSheet, ThemeHandle } from './global';
 import type { DevState, VariantShape } from './internal';
@@ -247,6 +247,15 @@ export function w25NoThemes(): never {
   throw new Error(
     '[stylo] A themed sheet was resolved before defineThemes() ran. Call defineThemes({ ... }, initialName) once at module scope, before the first render or resolveStyles().',
   );
+}
+
+/** W26: ThemeProvider에 store와 theme가 동시에 옴(타입은 판별 유니언이 막지만 JS·as any 경로용). theme 우선은 그대로, 인스턴스당 1회 경고. */
+export function w26StoreAndTheme(instance: object): void {
+  if (onceFor(instance, 'W26')) {
+    console.error(
+      '[stylo] <ThemeProvider> received both "store" and "theme"; "theme" is used and the store is ignored. Pass only one of them.',
+    );
+  }
 }
 
 // ---------------- variant shape diff (W12) ----------------

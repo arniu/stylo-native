@@ -152,7 +152,7 @@ packages/stylo-native/
 | entry | 파일 | 내용 |
 |---|---|---|
 | `stylo-native` (main) | `src/index.ts` | core 재export(`resolveStyles`·`__resetForTests`·`prewarm` 제외) + adapter(`useStyles`·`useTheme`·`ThemeProvider`·`ThemeContext`) + 공개 타입 |
-| `stylo-native/core` | `src/core/index.ts` | React import 없음. core 전부 + `resolveStyles`·`prewarm`·`__resetForTests`·`__setDedupe`·`__devInfo`(`@internal`) |
+| `stylo-native/core` | `src/core/index.ts` | React import 없음. core 전부 + `resolveStyles`·`prewarm`·`__resetForTests`·`__setDedupe` |
 
 - 별도 `/react` entry는 없다. `/core`의 `__` 접두 함수는 테스트·벤치 전용이며 `@internal` 표기와 entry 분리로만 공개 표면과 구분된다.
 - 공개 표면을 바꾸면 두 entry 파일과 `src/__typetests__/api.test-d.tsx`를 함께 고친다.

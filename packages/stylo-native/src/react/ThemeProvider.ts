@@ -20,6 +20,7 @@ export function ThemeProvider(props: ThemeProviderProps): ReactElement | null {
   const [state, setState] = useState<ThemeHandle | null>(() => (store !== undefined ? store.get() : null));
   const instance = useRef<object | null>(null);
   if (instance.current === null) instance.current = {};
+  if (__DEV__ && store !== undefined && theme !== undefined) dev.w26StoreAndTheme(instance.current);
   useLayoutEffect(() => {
     if (__DEV__) G.dev!.providerMountedOnce = true;
     if (store === undefined) return undefined;
