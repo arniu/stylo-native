@@ -4,7 +4,7 @@
 
 ## 개요 (Overview)
 
-`stylo-native`는 yarn 4.18 workspaces(`packages/*`, `apps/*`) 모노레포다. 배포 단위는 `packages/stylo-native` 하나뿐이다 — native 코드 없는 pure JS 라이브러리로, react-native-builder-bob이 CJS와 ESM을 함께 산출하고(`lib/commonjs`·`lib/module`·`lib/typescript`) `exports`로 main과 `/core` 두 entry만 노출한다. main entry는 React 없는 core의 재export에 React adapter(`ThemeProvider`·`useStyles`·`useTheme`·`ThemeContext`)를 더한 것이고, `/core` entry는 React를 import하지 않는 부분집합에 `resolveStyles`·`prewarm`·`__resetForTests`·`__setDedupe`를 더한 것이다. react-native 접촉은 `src/core/rn.ts` 한 모듈의 공개 `StyleSheet`뿐이다.
+`stylo-native`는 yarn 4.18 workspaces(`packages/*`, `apps/*`) 모노레포다. 배포 단위는 `packages/stylo-native` 하나뿐이다 — native 코드 없는 pure JS 라이브러리로, react-native-builder-bob이 CJS와 ESM을 함께 산출하고(`lib/commonjs`·`lib/module`·`lib/typescript`) `exports`로 main과 `/core` 두 entry만 노출한다. main entry는 React 없는 core의 재export에 React adapter(`ThemeProvider`·`useStyles`·`useTheme`·`ThemeContext`)를 더한 것이고, `/core` entry는 React를 import하지 않는 부분집합에 `resolveStyles`·`prewarm`·`__resetForTests`를 더한 것이다. react-native 접촉은 `src/core/rn.ts` 한 모듈의 공개 `StyleSheet`뿐이다.
 
 `apps/benchmark`는 Expo SDK 57 앱(단일 루트 `App.tsx`, expo-router 없음)으로 `workspace:*`로 라이브러리의 `lib/`를 소비해 벤치 scenario(S1~S8·micro)를 실행한다. 앱은 결과를 `STYLO_BENCH` 한 줄 로그와 HTTP POST로 내보내고, 호스트의 `scripts/collect.mjs`가 이를 regime 태그가 붙은 `results/*.json`으로 저장하고 `summary.md`를 갱신한다. `fixtures/jest-rn`·`fixtures/jest-expo`는 워크스페이스 밖의 tarball 검증 프로젝트(npm 별도 설치)로, `yarn pack` 산출물을 두 Jest preset에서 설치해 검증한다. 예정 패키지 4개 — `packages/bench-harness`·`apps/bench-nativewind`·`apps/bench-unistyles`(phase 2), `apps/example`(phase 3) — 는 디스크에 없으므로 루트 트리에 `(planned, phase N)`으로만 표기하고 서브패키지 절은 두지 않는다.
 
@@ -89,7 +89,6 @@ packages/stylo-native/
     │   ├── internal.ts                        # 내부 자료구조 타입 (@internal)                      [Domain]
     │   ├── sheet.ts                           # createStyleSheet, buildSlot, resolveStyles           [Domain]
     │   ├── variants.ts                        # variants, mixed-radix 테이블, entry                  [Domain]
-    │   ├── dedupe.ts                          # 구조적 dedupe, __setDedupe                           [Domain]
     │   ├── types.ts                           # 공개 타입                                            [Domain]
     │   ├── theme.ts                           # ThemeStore, createTheme / releaseTheme, prewarm, sweep, HMR  [Application]
     │   ├── dev.ts                             # dev 메시지 카탈로그 W1~W26, dev Proxy               [Application]
@@ -113,7 +112,7 @@ packages/stylo-native/
 
 | Layer | 경로 | 역할 | 포함 항목 |
 | --- | --- | --- | --- |
-| Domain | `src/core/global.ts`, `src/core/internal.ts`, `src/core/sheet.ts`, `src/core/variants.ts`, `src/core/dedupe.ts`, `src/core/types.ts` | 레지스트리·themed sheet·variant 테이블·dedupe·타입 — hot path(`useStyles` 진입·variant 호출)와 cold path(build/fill/dedupe)가 사는 곳. React import 0, react-native는 `rn.ts`를 통해서만 접촉한다. | 전역 슬롯 G·`ThemedSheet` brand·`ThemeHandle`(global), slot·entry·variant table 등 내부 자료구조 타입(internal), `createStyleSheet`·buildSlot·`resolveStyles`(sheet), `variants`·mixed-radix index 테이블·entry lazy 채움(variants), 구조적 dedupe 스위치(dedupe), 공개 타입 `StyloTheme`·`Style`·`Args`·`ThemeStore` 등(types) |
+| Domain | `src/core/global.ts`, `src/core/internal.ts`, `src/core/sheet.ts`, `src/core/variants.ts`, `src/core/types.ts` | 레지스트리·themed sheet·variant 테이블·타입 — hot path(`useStyles` 진입·variant 호출)와 cold path(build/fill)가 사는 곳. React import 0, react-native는 `rn.ts`를 통해서만 접촉한다. | 전역 슬롯 G·`ThemedSheet` brand·`ThemeHandle`(global), slot·entry·variant table 등 내부 자료구조 타입(internal), `createStyleSheet`·buildSlot·`resolveStyles`(sheet), `variants`·mixed-radix index 테이블·entry lazy 채움(variants), 공개 타입 `StyloTheme`·`Style`·`Args`·`ThemeStore` 등(types) |
 | Application | `src/core/theme.ts`, `src/core/dev.ts` | ThemeStore와 ThemeHandle 수명(생성·해제·prewarm·sweep·HMR 재정의)의 조정, 그리고 dev 전용 진단. Domain을 호출하지만 React·react-native를 직접 알지 않는다. | `defineThemes`·`createTheme`·`releaseTheme`·`prewarm`·sweep·HMR 재정의(theme), dev 메시지 카탈로그 W1~W26·dev Proxy·1회 경고(dev — 각 모듈이 `__DEV__`에서만 지연 로드) |
 | Infrastructure | `src/core/rn.ts`, `src/core/env.ts`, `src/core/version.ts`, `lib/` | 외부 접촉점 — react-native 공개 `StyleSheet`의 단일 진입(rn), Metro `module.hot` 감지(env), 버전 상수(version), builder-bob 산출물(lib). react-native deep import는 어디서도 하지 않는다. | createStyles 래퍼(rn), hasModuleHot(env), VERSION(version), `lib/commonjs`·`lib/module`·`lib/typescript`(빌드 산출, gitignore) |
 | Presentation | `src/react/` | React adapter — Context·root bridge·hook. `react`를 import하는 유일한 층이며 main entry에서만 노출된다(`/core`에는 없다). | `ThemeContext`(context), `ThemeProvider` root bridge — store 구독과 Context 전달(ThemeProvider), `useStyles` 선택기 hook(useStyles), `useTheme`(useTheme) |
@@ -152,7 +151,7 @@ packages/stylo-native/
 | entry | 파일 | 내용 |
 |---|---|---|
 | `stylo-native` (main) | `src/index.ts` | core 재export(`resolveStyles`·`__resetForTests`·`prewarm` 제외) + adapter(`useStyles`·`useTheme`·`ThemeProvider`·`ThemeContext`) + 공개 타입 |
-| `stylo-native/core` | `src/core/index.ts` | React import 없음. core 전부 + `resolveStyles`·`prewarm`·`__resetForTests`·`__setDedupe` |
+| `stylo-native/core` | `src/core/index.ts` | React import 없음. core 전부 + `resolveStyles`·`prewarm`·`__resetForTests` |
 
 - 별도 `/react` entry는 없다. `/core`의 `__` 접두 함수는 테스트·벤치 전용이며 `@internal` 표기와 entry 분리로만 공개 표면과 구분된다.
 - 공개 표면을 바꾸면 두 entry 파일과 `src/__typetests__/api.test-d.tsx`를 함께 고친다.
@@ -176,7 +175,7 @@ packages/stylo-native/
 
 | 층 | 파일 | 허용 import | 금지 |
 |---|---|---|---|
-| Domain | `global`·`internal`·`sheet`·`variants`·`dedupe`·`types` | 같은 층 + `rn.ts` + `__DEV__` 아래 `dev.ts` 지연 로드 | `react`, `react-native` 직접(타입 전용 제외), `src/react/` |
+| Domain | `global`·`internal`·`sheet`·`variants`·`types` | 같은 층 + `rn.ts` + `__DEV__` 아래 `dev.ts` 지연 로드 | `react`, `react-native` 직접(타입 전용 제외), `src/react/` |
 | Application | `theme`·`dev` | Domain + `env.ts` | `react`, `react-native`, `src/react/` |
 | Infrastructure | `rn`·`env`·`version` | `react-native` 공개 `StyleSheet`(rn만) | 다른 core 모듈 의존 없음 |
 | Presentation | `src/react/*` | `react` + Domain(`global`·`sheet`) + `__DEV__` 아래 `dev.ts` | `react-native` 직접 |
@@ -190,7 +189,7 @@ packages/stylo-native/
 | --- | --- |
 | main entry(공개 표면) 변경 | `src/index.ts` |
 | `/core` entry(React 없는 표면) 변경 | `src/core/index.ts` |
-| 새 core 자료구조 · build/fill · dedupe 로직 | `src/core/` |
+| 새 core 자료구조 · build/fill 로직 | `src/core/` |
 | react-native 접촉(공개 `StyleSheet`만, 다른 파일에서 금지) | `src/core/rn.ts` |
 | 공개 타입 시그니처 | `src/core/types.ts` |
 | 내부 자료구조 타입(`@internal`) | `src/core/internal.ts` |
@@ -310,7 +309,7 @@ _정의된 path alias 없음._
 | --- | --- |
 | 앱 루트 · scenario 화면 선택 | `App.tsx` |
 | 화면 등록(smoke · bench 배열) | `src/scenarios/index.ts` |
-| 새 벤치 scenario(S9 dedupe-90 · S10 reanimated · S11 nav-stack 등) | `src/scenarios/bench/` |
+| 새 벤치 scenario(S9 static-90 · S10 reanimated · S11 nav-stack 등) | `src/scenarios/bench/` |
 | 벤치 scenario 등록 | `src/scenarios/bench/index.ts` |
 | scenario 공용 sheet | `src/scenarios/bench/sheets.ts` |
 | smoke 화면 | `src/scenarios/smoke/` |

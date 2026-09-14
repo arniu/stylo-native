@@ -58,7 +58,7 @@
       {
         "role": "maintainer",
         "description": "라이브러리·벤치 하네스·경쟁 벤치·예제 앱을 유지하고 측정·판정·배포를 수행하는 사람.",
-        "key_capabilities": "벤치 scenario 실행과 결과 JSON 수집, noise rule·gate로 회귀 판정, 실기기 측정과 dedupe/positional 판정, tarball·패키지 매니저 설치 검증, LICENSE·repository 필드·dry-run 준비, 수동 npm publish와 1.0.0 승격"
+        "key_capabilities": "벤치 scenario 실행과 결과 JSON 수집, noise rule·gate로 회귀 판정, 실기기 측정과 D78(dedupe 삭제)·D82(positional) 판정, tarball·패키지 매니저 설치 검증, LICENSE·repository 필드·dry-run 준비, 수동 npm publish와 1.0.0 승격"
       },
       {
         "role": "end-user",
@@ -76,7 +76,7 @@
         {
           "role": "app-developer",
           "permissions": {
-            "라이브러리 API": "공개 표면 전체 사용(`stylo-native`, `stylo-native/core`). `@internal` 필드·`__resetForTests`·`__setDedupe`는 테스트/내부 전용",
+            "라이브러리 API": "공개 표면 전체 사용(`stylo-native`, `stylo-native/core`). `@internal` 필드·`__resetForTests`는 테스트/내부 전용",
             "벤치 측정": "결과 JSON·regime 판정 열람만",
             "배포": "없음(npm에서 설치만)"
           }
@@ -85,7 +85,7 @@
           "role": "maintainer",
           "permissions": {
             "라이브러리 API": "소스 변경(D1~D83 범위 내), dev message 카탈로그 관리(W 번호 유지), 타입 단순화(H13)",
-            "벤치 측정": "scenario 추가·실행, regime별 결과 JSON 기록, noise rule·gate 판정, 실기기 측정, dedupe 삭제·positional 재확인 판정 기록",
+            "벤치 측정": "scenario 추가·실행, regime별 결과 JSON 기록, noise rule·gate 판정, 실기기 측정, D78·D82 판정 기록",
             "배포": "LICENSE·repository 필드·dry-run·PM 설치 검증 준비. publish와 1.0.0 승격은 사용자 수동 실행(자동화 없음)"
           }
         },
@@ -141,7 +141,7 @@
         "컴포넌트 최상위에서 `const s = useStyles(styles)`를 호출한다",
         "라이브러리는 `styles instanceof ThemedSheet`로 themed임을 확인한 뒤 `useContext(ThemeContext)`로 현재 ThemeHandle을 읽는다(Provider가 없으면 `store.initial`)",
         "`def.slots[h.i]`를 읽어 slot이 있고 `slot.handle === h`이면 `slot.sheet`를 반환한다(release hot path: 라이브러리 할당 0)",
-        "slot이 없으면 cold path에서 `factory(h.theme)`를 1회 실행해 meta를 파생·검증하고 plain 키를 canonical과 dedupe한 뒤 `StyleSheet.create` 1회로 sheet를 조립해 slot에 동기 기록한다(initial theme면 canonical로 지정; canonical이 없으면 initial slot을 먼저 build)",
+        "slot이 없으면 cold path에서 `factory(h.theme)`를 1회 실행해 meta를 파생·검증하고 plain 키 전부를 `StyleSheet.create` 1회로 등록해(theme 간 key 순서 동일) sheet를 조립하고 slot에 동기 기록한다(선택된 theme만 build)",
         "컴포넌트는 `s.card`를 `style` prop에 넘긴다. Fabric은 identity 비교 1회로 bailout한다"
       ],
       "extensions": [
@@ -226,7 +226,7 @@
         "타입 `Args<A>`가 축 이름과 값을 유니언으로 강제한다(모르는 키·값은 컴파일 에러)",
         "호출 시 인자가 없으면 `entries[defaultIndex]`를 바로 반환한다",
         "인자가 있으면 축 선언 순서대로 `args[axis]`를 읽어 ordinal을 구하고 `idx = Σ ordinal_j × stride_j`(mixed-radix index)를 계산한다",
-        "`entries[idx]`가 있으면 반환하고, 없으면 base → 축 선언 순서(뒤가 덮음)로 합성한 뒤 canonical 같은 index와 `shallowEq2`로 공유 가능하면 공유하고 아니면 `StyleSheet.create({ e }).e`로 등록해 entry에 기록한다"
+        "`entries[idx]`가 있으면 반환하고, 없으면 base → 축 선언 순서(뒤가 덮음)로 합성한 뒤 `StyleSheet.create({ e }).e`로 등록해 entry에 기록한다"
       ],
       "extensions": [
         {
@@ -540,7 +540,7 @@
       ],
       "sub_variations": [
         "H13은 호스트 regime: `node scripts/h13-tsc.mjs 5 > results/h13-tsc-<date>.json`(check time·instantiations, `StyleSheet.create` 프로젝트 대비 1.5배 예산)",
-        "S9(dedupe-90)는 static 키 90% sheet로 dedupe on/off(`__setDedupe`)를 비교한다(실기기 우선)",
+        "S9(static-90)는 static 키 90% sheet의 전환 측정이다(H4 실기기 판정은 완료 — 삭제 전 파일에 on/off 비교가 남아 있고, 현재는 impl `d` 하나·compare 없음)",
         "경쟁 벤치(NativeWind/Unistyles)는 별도 앱에서 같은 하네스(`packages/bench-harness`)로 S2/S3/S4/S5만 돌리고 앱 내 baseline a 대비 상대 비교만 기록한다"
       ]
     },
@@ -568,8 +568,8 @@
         }
       ],
       "preconditions": [
-        "iPhone이 USB로 연결·신뢰돼 `xcrun devicectl list devices`에 나타난다(현재 Offline — 차단 상태)",
-        "S9 static-90% dedupe scenario가 하네스에 등록돼 있다",
+        "iPhone이 USB로 연결·신뢰돼 `xcrun devicectl list devices`에 나타난다(4-device에서 연결·판정 완료)",
+        "S9 static-90% scenario가 하네스에 등록돼 있다",
         "`0-v1-hardening`~`3-example` phase가 끝났다(실기기는 맨 뒤)"
       ],
       "minimal_guarantee": "기기가 연결되지 않으면 판정을 내리지 않고 '미측정, blocked'로 기록한다. 시뮬레이터 결과로 실기기 판정을 대체하지 않는다",
@@ -604,7 +604,7 @@
           "ref": "5a",
           "condition": "dedupe 삭제가 결정된다",
           "steps": [
-            "`__setDedupe`·`src/core/dedupe.ts`의 canonical 비교와 관련 테스트를 제거하고 gate 3개를 재측정해 회귀가 없음을 확인한다"
+            "`__setDedupe`·`src/core/dedupe.ts`의 canonical 비교와 관련 테스트를 제거하고 gate 3개를 재측정해 회귀가 없음을 확인한다(수행됨: `ios-device-release-20260914-post-dedupe.json`·`ios-device-release-compiler-off-20260914-post-dedupe.json`, gate1~3 within noise — ADR-017)"
           ]
         }
       ],
@@ -670,7 +670,7 @@
     },
     {
       "name": "themed-sheet-selector",
-      "description": "`createStyleSheet(factory)`가 만드는 themed sheet(brand 클래스 `ThemedSheet` 인스턴스: `factory`, `slots[]`, `canonical`, `meta`)와 선택기 hook `useStyles(def)`(+ `/core`의 `resolveStyles(def, h)`). 캐시 경로는 `def.slots[h.i] → ThemeSlot{ handle, sheet, tables }`. 첫 선택 시 lazy·멱등·동기 build(cold path), 이후는 release hot path(InstanceOf 1 + `useContext` 1 + IC'd GetById 4 + uint32 GetByVal 1 + `===` 3, 라이브러리 할당 0). dedupe는 canonical(= `store.initial` slot) 기준 `shallowEq2`(깊이 ≤ 2, 함수 제외)로 plain 키·entry를 공유하며 기본 on(D27, 실기기 90% 재판정 대상 D78).",
+      "description": "`createStyleSheet(factory)`가 만드는 themed sheet(brand 클래스 `ThemedSheet` 인스턴스: `factory`, `slots[]`, `meta`)와 선택기 hook `useStyles(def)`(+ `/core`의 `resolveStyles(def, h)`). 캐시 경로는 `def.slots[h.i] → ThemeSlot{ handle, sheet, tables }`. 첫 선택 시 lazy·멱등·동기 build(cold path), 이후는 release hot path(InstanceOf 1 + `useContext` 1 + IC'd GetById 4 + uint32 GetByVal 1 + `===` 3, 라이브러리 할당 0). theme 간 style 객체 공유(dedupe)는 없다 — 실기기 판정 후 삭제(D78, ADR-017).",
       "priority": "Core",
       "surface": "library (`stylo-native`, `stylo-native/core`)",
       "status": "Approved",
@@ -686,7 +686,7 @@
           "kind": "happy",
           "given": "theme 간 구조가 같은 plain 키(`row: { flexDirection: 'row' }`)",
           "when": "dark slot을 build하면",
-          "then": "canonical(initial) slot의 객체를 공유하고 `StyleSheet.create`에 다시 넘기지 않는다"
+          "then": "dark slot도 자기 plain 키 전부를 `StyleSheet.create` 1회로 등록하고(theme 간 key 순서 동일), 다른 theme의 객체를 공유하지 않는다"
         },
         {
           "kind": "edge",
@@ -730,7 +730,7 @@
     },
     {
       "name": "declared-variants",
-      "description": "`variants({ base?, axes, defaults? })` 선언과 variant 호출. VariantShape(axes 선언 순서, isBool, values, ord, stride, defaultOrd, defaultIndex, size)를 theme 독립으로 파생하고 VariantTable(shape, base, axisStyles, entries)을 (def, handle, 키)당 둔다. mixed-radix index `idx = Σ ordinal_j × stride_j`, entry는 index별 lazy fill(`StyleSheet.create({ e }).e`, canonical 공유 시 재등록 없음). boolean axis(키 ⊆ {'true','false'})는 `false` 브랜치 `{}` 합성·기본값 false. 적용 순서 base → 축 선언 순서(뒤가 덮음). 인자는 객체 리터럴만(positional overload는 deferred).",
+      "description": "`variants({ base?, axes, defaults? })` 선언과 variant 호출. VariantShape(axes 선언 순서, isBool, values, ord, stride, defaultOrd, defaultIndex, size)를 theme 독립으로 파생하고 VariantTable(shape, base, axisStyles, entries)을 (def, handle, 키)당 둔다. mixed-radix index `idx = Σ ordinal_j × stride_j`, entry는 index별 lazy fill(`StyleSheet.create({ e }).e`). boolean axis(키 ⊆ {'true','false'})는 `false` 브랜치 `{}` 합성·기본값 false. 적용 순서 base → 축 선언 순서(뒤가 덮음). 인자는 객체 리터럴만(positional overload는 deferred).",
       "priority": "Core",
       "surface": "library (`stylo-native`, `stylo-native/core`)",
       "status": "Approved",
@@ -1069,7 +1069,7 @@
     },
     {
       "name": "benchmark-harness-and-gates",
-      "description": "`apps/benchmark`(Expo SDK 57, Hermes, New Architecture, compiler on 기본) 하네스: scenario S1 creation, S2 mount, S3/S3p/S3t rerender, S4 variant, S5 theme switch, S6 alloc, S7 retention, S8 startup, micro H7/H10/H11/H12, 신규 S9 dedupe-90(static 키 90% sheet, dedupe on/off), S10 reanimated(H9), S11 nav-stack(H14, `enableFreeze`). 결과 JSON 스키마(schemaVersion 1: platform, deviceKind, regime, compiler, date, commit, env, scenarios{v, scenario, title, unit, primary, lowerIsBetter, config, compare[], impls{samples[]}}), `collect.mjs`(serve/ingest/summary/compare), noise rule(부호 일관성 ≥ 9/10 AND |Δ| > max(p95−median)), gate 3개(S3 d vs b `total`, S4 d vs a `total`, S5 d vs b `second`), baseline 둘(a plain StyleSheet = delta 보고만, b StyleSheet + useContext + useMemo = parity 주장). 하네스 코드(`src/bench/{env,harness,report,stats,types}`)는 `packages/bench-harness`(private workspace)로 분리해 경쟁 벤치 앱과 공유한다. H6 dev regime 1회 측정 포함.",
+      "description": "`apps/benchmark`(Expo SDK 57, Hermes, New Architecture, compiler on 기본) 하네스: scenario S1 creation, S2 mount, S3/S3p/S3t rerender, S4 variant, S5 theme switch, S6 alloc, S7 retention, S8 startup, micro H7/H10/H11/H12, 신규 S9 static-90(static 키 90% sheet), S10 reanimated(H9), S11 nav-stack(H14, `enableFreeze`). 결과 JSON 스키마(schemaVersion 1: platform, deviceKind, regime, compiler, date, commit, env, scenarios{v, scenario, title, unit, primary, lowerIsBetter, config, compare[], impls{samples[]}}), `collect.mjs`(serve/ingest/summary/compare), noise rule(부호 일관성 ≥ 9/10 AND |Δ| > max(p95−median)), gate 3개(S3 d vs b `total`, S4 d vs a `total`, S5 d vs b `second`), baseline 둘(a plain StyleSheet = delta 보고만, b StyleSheet + useContext + useMemo = parity 주장). 하네스 코드(`src/bench/{env,harness,report,stats,types}`)는 `packages/bench-harness`(private workspace)로 분리해 경쟁 벤치 앱과 공유한다. H6 dev regime 1회 측정 포함.",
       "priority": "Core",
       "surface": "`apps/benchmark`, `packages/bench-harness`(private), `apps/benchmark/results/`",
       "status": "Approved",
@@ -1083,9 +1083,9 @@
         },
         {
           "kind": "happy",
-          "given": "S9 dedupe-90 scenario 등록",
-          "when": "`EXPO_PUBLIC_BENCH_ONLY=S9`로 dedupe on(d)과 off(dn, `__setDedupe(false)`)를 비교하면",
-          "then": "`compare` 행 `H4 dedupe-90 off vs on`이 결과 JSON에 기록된다(판정은 실기기 우선)"
+          "given": "S9 static-90 scenario 등록",
+          "when": "`EXPO_PUBLIC_BENCH_ONLY=S9`로 실행하면",
+          "then": "impl `d` 하나의 `first`/`second`가 결과 JSON에 기록된다(compare 없음 — H4 판정은 완료, ADR-017)"
         },
         {
           "kind": "happy",
@@ -1230,7 +1230,7 @@
       "description": "phase `4-device`(맨 뒤): iPhone 실기기 release(`ios-device-release` regime)에서 S3 compiler on·S4 compiler off·S9 dedupe-90을 우선 재확인하고 나머지 scenario를 측정한다. 판정: (1) dedupe 삭제 여부(D78: S9에서 효과 없으면 `__setDedupe`와 `src/core/dedupe.ts` canonical 비교 코드 삭제), (2) positional overload 재확인(D82: S4 compiler off d vs a), (3) gate 3개 실기기 판정, (4) 1.0.0 준비 상태 기록. 승격·publish는 사용자 수동.",
       "priority": "Core",
       "surface": "`apps/benchmark` + iPhone 실기기 + 결정 기록",
-      "status": "Approved",
+      "status": "Done",
       "user_story": "maintainer로서, 나는 실기기 결과로 dedupe·positional의 조건부 결정을 닫고 1.0.0 준비 상태를 기록하기를 원한다, 왜냐하면 시뮬레이터 판정(D81)만으로는 1.0.0을 승격하지 않기로 했기 때문이다",
       "acceptance_criteria": [
         {
@@ -1443,7 +1443,7 @@
         }
       ],
       "edge_cases": [
-        "dedupe `shallowEq2`는 토큰 객체를 값 `===`로만 비교(깊이 ≤ 2 규칙 그대로)"
+        "theme 간 구조가 같은 style도 theme마다 별도 객체로 등록된다(dedupe 없음, ADR-017)"
       ],
       "dependencies": [
         "static-sheet"
@@ -1509,8 +1509,8 @@
     },
     {
       "name": "1.0.0 승격",
-      "reason": "0.1.0 유지. 4-device 결과(S3·S4·S9·gate·dedupe·positional 판정)를 기록한 뒤 사용자가 수동으로 bump·publish.",
-      "review_when": "phase `4-device` 완료 후"
+      "reason": "1.0.0 publish 완료(2026-09-15, tag v1.0.0). 4-device 판정(`device-verdicts.md`)과 dedupe 삭제 후 gate 재측정(회귀 없음) 뒤 사용자가 수동 bump·publish.",
+      "review_when": "다음 minor/major 릴리스 시"
     }
   ],
   "surface_map": {
@@ -1544,7 +1544,7 @@
         {
           "path": "/themed",
           "name": "themed",
-          "description": "`createStyleSheet(factory)` + `useStyles` 관용구. slot hit·dedupe 공유·fallback initial을 검증한다.",
+          "description": "`createStyleSheet(factory)` + `useStyles` 관용구. slot hit·fallback initial을 검증한다.",
           "implements": [
             "themed-sheet-selector",
             "example-app"
@@ -1857,7 +1857,7 @@
             "name": "initial",
             "type": "ThemeHandle",
             "constraints": "해제 불가(W4). HMR 재정의 시 새 initial로 교체",
-            "description": "no-Provider fallback과 dedupe canonical 기준"
+            "description": "no-Provider fallback 기준"
           },
           {
             "name": "_current",
@@ -1932,12 +1932,6 @@
             "description": "theme별 캐시"
           },
           {
-            "name": "canonical",
-            "type": "ThemeSlot | undefined",
-            "constraints": "@internal. === `slots[store.initial.i]`. release/HMR 재정의 시 undefined",
-            "description": "dedupe 기준 slot"
-          },
-          {
             "name": "meta",
             "type": "DefMeta | undefined",
             "constraints": "@internal. 첫 build에서 확정, theme 독립",
@@ -1959,7 +1953,7 @@
             "name": "sheet",
             "type": "object (R)",
             "constraints": "dev에서 컨테이너 `Object.freeze`. 같은 def의 모든 theme이 같은 key 순서로 조립",
-            "description": "plain 키: `StyleSheet.create` 통과 객체 또는 canonical 공유 객체 / variant 키: closure / function 키: 그대로"
+            "description": "plain 키: `StyleSheet.create` 통과 객체 / variant 키: closure / function 키: 그대로"
           },
           {
             "name": "tables",
@@ -1995,7 +1989,7 @@
       },
       {
         "name": "VariantShape",
-        "description": "def당 variant 키당 1개, theme 독립(canonical build에서 파생). mixed-radix index의 자릿수 정의.",
+        "description": "def당 variant 키당 1개, theme 독립(첫 build된 theme에서 파생). mixed-radix index의 자릿수 정의.",
         "fields": [
           {
             "name": "axes",
@@ -2079,7 +2073,7 @@
       },
       {
         "name": "Entry",
-        "description": "variant table의 index별 lazy 캐시 원소. base → 축 선언 순서 assign → canonical 같은 index와 `shallowEq2` 공유 → fresh면 `StyleSheet.create({ e }).e`. identity는 (def, handle, index)당 고정.",
+        "description": "variant table의 index별 lazy 캐시 원소. base → 축 선언 순서 assign → `StyleSheet.create({ e }).e`. identity는 (def, handle, index)당 고정.",
         "fields": [
           {
             "name": "index",
@@ -2090,7 +2084,7 @@
           {
             "name": "style",
             "type": "Style",
-            "constraints": "dev frozen. canonical 공유 객체이거나 create 통과 객체",
+            "constraints": "dev frozen. create 통과 객체",
             "description": "반환되는 단일 style 객체"
           }
         ]
@@ -2276,7 +2270,7 @@
           {
             "name": "compare",
             "type": "{ target, baseline, metric, tag }[]",
-            "constraints": "tag 예: `parity`, `gate1/H1`, `gate2/H3`, `gate3/H2 second switch`, `H4 dedupe off vs on`, `delta(report only)`",
+            "constraints": "tag 예: `parity`, `gate1/H1`, `gate2/H3`, `gate3/H2 second switch`, `delta(report only)`",
             "description": "비교 쌍"
           },
           {
@@ -2339,10 +2333,9 @@
     "relationships": [
       "Registry 1 — 0..1 ThemeStore(`G.store`, `defineThemes` 1회). Registry 1 — * ThemedSheet(WeakRef 목록, sweep으로 dead ref 제거).",
       "ThemeStore 1 — * ThemeHandle(`_names`, `initial`, `_current`). ThemeHandle은 theme 객체를 참조하되 소유·복사하지 않는다.",
-      "ThemedSheet 1 — * ThemeSlot(`slots[handle.i]`, holey). ThemedSheet 1 — 0..1 DefMeta(첫 build에서 확정). ThemedSheet.canonical → `slots[store.initial.i]`.",
+      "ThemedSheet 1 — * ThemeSlot(`slots[handle.i]`, holey). ThemedSheet 1 — 0..1 DefMeta(첫 build에서 확정).",
       "ThemeSlot 1 — 1 ThemeHandle(소유, 정합성 비교). ThemeSlot 1 — * VariantTable(`meta.shapes`와 평행).",
       "DefMeta 1 — * VariantShape(variant 키 순서). VariantTable * — 1 VariantShape(theme 간 공유). VariantTable 1 — * Entry(index별 lazy).",
-      "Entry는 canonical table의 같은 index Entry와 객체를 공유할 수 있다(dedupe, `shallowEq2`).",
       "root ThemeProvider 1 — 1 ThemeStore(구독). ThemeContext 값 = ThemeHandle | null → `useStyles` 소비자가 ThemedSheet.slots에서 ThemeSlot을 고른다.",
       "DevState 1 — 1 Registry(`G.dev`, release null).",
       "BenchResultFile 1 — * Scenario(키 = id). Scenario 1 — * impl, impl 1 — * Sample. Scenario.compare[]는 impl 쌍을 참조한다. 파일은 regime·deviceKind·compiler·date로 식별되며 같은 regime·같은 기기끼리만 비교한다."
@@ -2362,7 +2355,7 @@
       },
       {
         "term": "themed sheet",
-        "definition": "`createStyleSheet(factory)`의 결과. `factory`, `slots[]`, `canonical`, `meta`를 소유하는 brand 클래스 인스턴스(런타임 클래스명 `ThemedSheet`; 옛 이름 `ThemedDef`는 전역 슬롯 키에만 남음).",
+        "definition": "`createStyleSheet(factory)`의 결과. `factory`, `slots[]`, `meta`를 소유하는 brand 클래스 인스턴스(런타임 클래스명 `ThemedSheet`; 옛 이름 `ThemedDef`는 전역 슬롯 키에만 남음).",
         "synonyms": [
           "definition",
           "def",
@@ -2463,19 +2456,6 @@
         ]
       },
       {
-        "term": "canonical",
-        "definition": "registry `initial` theme의 slot(`def.canonical`). dedupe 기준. 없으면 initial slot을 먼저 build.",
-        "synonyms": []
-      },
-      {
-        "term": "dedupe",
-        "definition": "다른 theme의 plain 키·entry가 canonical과 구조적으로 같으면(`shallowEq2`, 깊이 ≤ 2, 함수 제외) 객체를 공유하는 것. 기본 on, 실기기 90% 재판정 대상(D78).",
-        "synonyms": [
-          "구조적 dedupe",
-          "shallowEq2 공유"
-        ]
-      },
-      {
         "term": "hot path",
         "definition": "themed `useStyles` 진입·variant 호출. release 할당 0, Proxy/Map/Symbol 키/computed string(축 제외) 없음.",
         "synonyms": [
@@ -2484,7 +2464,7 @@
       },
       {
         "term": "cold path",
-        "definition": "build/fill/dedupe/sweep/HMR/`store.set` 등 hot path 밖의 경로. Map/Set·할당 허용.",
+        "definition": "build/fill/sweep/HMR/`store.set` 등 hot path 밖의 경로. Map/Set·할당 허용.",
         "synonyms": []
       },
       {
@@ -2593,7 +2573,7 @@
       },
       {
         "term": "scenario",
-        "definition": "벤치 scenario: S1 creation, S2 mount, S3/S3p/S3t rerender, S4 variant, S5 theme switch, S6 alloc, S7 retention, S8 startup, micro H7/H10/H11/H12; 신규 S9 dedupe-90, S10 reanimated, S11 nav-stack.",
+        "definition": "벤치 scenario: S1 creation, S2 mount, S3/S3p/S3t rerender, S4 variant, S5 theme switch, S6 alloc, S7 retention, S8 startup, micro H7/H10/H11/H12; 신규 S9 static-90, S10 reanimated, S11 nav-stack.",
         "synonyms": [
           "벤치 시나리오",
           "S1~S11"
@@ -2689,7 +2669,7 @@
     "data_access_scoping": [
       {
         "role": "app-developer",
-        "scope": "공개 API·타입만. `__resetForTests`·`__setDedupe`·`prewarm`은 `stylo-native/core`(테스트·내부 용도)"
+        "scope": "공개 API·타입만. `__resetForTests`·`prewarm`은 `stylo-native/core`(테스트·내부 용도)"
       },
       {
         "role": "maintainer",
@@ -2713,7 +2693,7 @@
       "정책값(측정으로 바꿀 대상): sweep 64 push, defConstructions 500, variant size 256, sheet keys 64, live themes 64.",
       "tsc check time은 `h13-tsc.mjs`(sheet 500 × 10 keys × theme 3, host regime)로 `StyleSheet.create` 프로젝트 대비 1.5배 이내여야 한다(정책 기준, D79). 현재 H13 fail → type-safety 기능에서 단순화, 미달 시 blocked.",
       "창설 비용(S1 creation, S8 startup)은 cold path이며 gate가 아니다. 보고만 한다.",
-      "dedupe 효과는 S5(static 50%)에서 노이즈 이내(H4 fail). S9(static 90%)를 실기기에서 재측정해 효과 없으면 코드 삭제(D78). 그때까지 기본 on 유지.",
+      "dedupe는 S5(static 50%)·실기기 S9(static 90%) 모두 on vs off가 노이즈 이내(H4 효과 없음)라 D78대로 코드 삭제됨(ADR-017); 삭제 후 gate 3개 재측정도 within noise. OQ-5 해소.",
       "H6(dev/release 차이)·H9(Reanimated worklet 캡처)·H14(nav stack 소비자 수 비례)는 미측정이며 이번 `1-measurement` phase에서 각각 dev regime·S10·S11로 측정한다. dev 빌드 성능은 주장하지 않는다.",
       "모든 판정은 regime 태그를 붙이고 수치는 결과 JSON·summary에만 둔다. 실기기 release 측정 전에는 어떤 성능 수치도 사실로 쓰지 않는다."
     ],
@@ -2877,12 +2857,6 @@
       {
         "id": "OQ-4",
         "question": "positional overload 필요 여부(실기기 S4 compiler off d vs a 재확인, D82)",
-        "blocking": "false",
-        "deadline": "`4-device` phase 종료 시"
-      },
-      {
-        "id": "OQ-5",
-        "question": "dedupe 코드 삭제 여부(실기기 S9 static-90% on/off, D78)",
         "blocking": "false",
         "deadline": "`4-device` phase 종료 시"
       },
