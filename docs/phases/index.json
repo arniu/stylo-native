@@ -12,7 +12,8 @@
     },
     {
       "dir": "2-competitors",
-      "status": "pending"
+      "status": "completed",
+      "completed_at": "2026-09-14T21:38:02+0900"
     },
     {
       "dir": "3-example",
