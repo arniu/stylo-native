@@ -17,6 +17,7 @@ packages/bench-harness/     private 벤치 하네스(빌드 없음, Metro가 TS 
 apps/benchmark/             Expo SDK 57 앱(Hermes, New Architecture). smoke 화면 + 벤치 시나리오 등록 지점(src/scenarios/), 결과(results/), 앱 전용 스크립트(scripts/ h13-tsc·gen-s8)
 apps/bench-nativewind/      NativeWind 전용 벤치 앱(Expo SDK 57, NativeWind v4 babel/metro 변환). S2/S3/S4/S5를 impl a(StyleSheet.create)·nativewind로만 측정, 결과(results/, --lib nativewind 태그)는 이 앱의 a 대비 상대 비교만
 apps/bench-unistyles/       Unistyles 3 전용 벤치 앱(Expo SDK 57, Nitro + 필수 babel plugin root src/). S2/S3/S4/S5를 impl a(baseline/, plugin root 밖의 StyleSheet.create)·unistyles(src/scenarios/)로만 측정, 결과(results/, --lib unistyles 태그)는 이 앱의 a 대비 상대 비교만
+apps/example/               예제 앱(Expo SDK 57, Expo Router). app/ = root layout(ThemeProvider + Appearance 추종) + 관용구 화면 라우트 9개, src/theme.ts = augmentation·defineThemes 1회, __tests__/ = jest-expo(라이브러리는 lib/commonjs로 해석)
 fixtures/jest-rn/           packed tarball 검증(@react-native/jest-preset, RN 최신) — npm으로 별도 설치
 fixtures/jest-expo/         packed tarball 검증(jest-expo) — npm으로 별도 설치
 docs/PRD.md                 제품 요구사항(§7 데이터 모델·§7.4 용어집이 도메인 용어의 단일 소스)
@@ -41,6 +42,7 @@ docs/.harness/              렌더러 입력(prd-input.json만 커밋, 나머지
 | tarball 검증(두 Jest preset) | `corepack yarn workspace stylo-native pack --out ../../fixtures/stylo-native.tgz` 후 `fixtures/*`에서 `npm uninstall stylo-native && npm install ../stylo-native.tgz && npm test`(같은 버전의 tarball은 npm 캐시가 재사용하므로 uninstall이 필요) |
 | tarball PM 호환 검증(npm 필수, bun·pnpm은 있으면) | `node scripts/verify-install.mjs [--keep]` — yarn pack → 임시 프로젝트에 npm/bun/pnpm 설치 후 `stylo-native`·`stylo-native/core` 해석(require → CJS, `--conditions=react-native` → ESM) 확인 |
 | 벤치 앱 | `cd apps/benchmark && npx expo-doctor && npx expo start` (iOS: `i`, web: `w`). 라이브러리 소스를 바꾸면 앱이 `lib/`를 읽으므로 먼저 `build` |
+| 예제 앱 | `cd apps/example && npx expo start` (iOS: `i`, web: `w`). tsc: `corepack yarn workspace example tsc --noEmit`, Jest: `corepack yarn workspace example test`. 라이브러리 소스를 바꾸면 앱이 `lib/`를 읽으므로 먼저 `build` |
 | 벤치 수집·요약 | `apps/benchmark/results/README.md`의 절차(앱 디렉터리에서 `node ../../packages/bench-harness/scripts/collect.mjs serve|ingest|summary --dir results`, regime 태그 필수) |
 | 경쟁 벤치 요약 | `node packages/bench-harness/scripts/collect.mjs competitors --apps apps/benchmark,apps/bench-nativewind,apps/bench-unistyles` → `apps/benchmark/results/competitors.md`(앱마다 라이브러리 impl vs 그 앱의 baseline a 판정만, 앱 간 절대값 비교 없음; 파일 누락은 `missing`) |
 | React Compiler on/off | `apps/benchmark/app.json` → `expo.experiments.reactCompiler` |

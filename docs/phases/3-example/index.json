@@ -5,7 +5,7 @@
     {
       "step": 0,
       "name": "example-app-scaffold",
-      "status": "pending",
+      "status": "completed",
       "read_docs": [
         "docs/PRD.md",
         "docs/ARCHITECTURE.md",
@@ -19,7 +19,10 @@
         "docs/conventions/expo.md",
         "docs/conventions/react.md",
         "docs/conventions/typescript.md"
-      ]
+      ],
+      "started_at": "2026-09-14T21:38:49+0900",
+      "summary": "산출물: apps/example(Expo SDK 57, expo-template-default@sdk-57 → create-expo-app --no-install 후 corepack yarn install; 템플릿 src/(app·components·hooks·constants·global.css)·scripts/·.claude/·.vscode/·README·데모 자산 삭제, CLAUDE.md 한 줄, AGENTS.md·LICENSE는 템플릿 그대로). package.json: name example·private, main expo-router/entry, deps stylo-native workspace:*·expo ~57.0.22·expo-router ~57.0.21·expo-linking·expo-constants·expo-status-bar·expo-splash-screen·expo-system-ui·react 19.2.3·react-dom·react-native 0.86.3·react-native-web·gesture-handler·reanimated·worklets·safe-area-context·screens(데모 전용 @expo/ui·expo-glass-effect·expo-symbols·expo-image·expo-device·expo-web-browser·expo-font 제거), devDeps jest ^29.7.0·jest-expo ~57.0.5·@testing-library/react-native ^14.0.1·test-renderer ^1.0.0(RNTL 14 peer)·@types/jest·typescript ~6.0.3, scripts start/ios/android/web/tsc/test. `npx expo install`은 phase 2와 같은 이유(workspace:*)로 안 쓰고 `corepack yarn workspace example add -D`로 설치. app.json: scheme example, userInterfaceStyle automatic, ios.bundleIdentifier com.anonymous.example, android.package com.anonymous.example, web.output static(정적 export가 모든 라우트를 Node에서 렌더하므로 module 최상위는 Node-safe여야 함), plugins expo-router·expo-splash-screen, experiments typedRoutes·reactCompiler true. tsconfig.json: expo/tsconfig.base + strict + types ['jest'](TS 6.0은 node_modules/@types를 자동 포함하지 않아 Jest 전역이 안 보임) + paths @/assets/* 만(@/* 별칭 제거). 라우트는 `app/`(src/app 아님): app/_layout.tsx = `RootLayout`(default export) — `<ThemeProvider store={store}><Stack /></ThemeProvider>`, useEffect 안에서 `store.set(Appearance.getColorScheme()==='dark'?'dark':'light')` 1회 + `Appearance.addChangeListener` 등록·cleanup remove(렌더 중 store.set 없음; 리스너는 무조건 등록이므로 theme-switch 화면의 '시스템 추종 on/off'가 필요하면 step 1에서 root layout 수정 여부를 판단할 것). app/index.tsx = `IndexScreen`: routes 배열(href/title/note, as const)을 `<Link href asChild><Pressable>` 목록으로 렌더(static·themed·variants·theme-switch·user-theme·dynamic-color·class-component·migration·modal-check). app/{static,themed,variants,theme-switch,user-theme,dynamic-color,class-component,migration,modal-check}.tsx = 제목 Text만 있는 placeholder(default export `<PascalName>Screen`, 예: ThemeSwitchScreen) — step 1·2가 본문을 채운다(화면당 관용구 1개, PASS/FAIL 텍스트). src/theme.ts: `export interface AppTheme { colors: { bg, card, text, muted, accent, border }; space: { xs, sm, md, lg }; radius: { sm, md } }`, `declare module 'stylo-native' { interface StyloTheme extends AppTheme {} }`, `export const light: AppTheme`, `export const dark: AppTheme`, `export const { handles, store } = defineThemes({ light, dark }, 'light')`(module scope 1회; 화면은 '../src/theme'에서 handles·store를 import). jest.config.js: preset jest-expo + transformIgnorePatterns = preset 목록 + '/packages/stylo-native/lib/'(워크스페이스 심링크는 realpath로 해석돼 node_modules 패턴에 안 걸림; lib/commonjs는 이미 CJS). 확인: jest-expo에서 `require.resolve('stylo-native')` → packages/stylo-native/lib/commonjs/index.js(require 조건, customExportConditions ['require','react-native']), `__DEV__ === true`(@react-native/jest-preset setup). __tests__/root-layout.test.tsx(라우트 루트 밖): `await renderRouter({ _layout: RootLayout, index: IndexScreen }, { initialUrl: '/' })` 후 `screen.findByText('theme-switch')`, `store.initial.name === 'light'` — RNTL 14에서 renderRouter는 반드시 await(반환값은 async render Promise; getPathname 등 헬퍼는 소실되나 screen 쿼리는 동작). 다음 step 테스트도 같은 패턴. 검증: expo-doctor 21/21, `expo export --platform ios --platform web` 성공(정적 라우트 12개), dist/에 '[stylo]' 0건, 소스맵으로 Metro가 ios·web 모두 packages/stylo-native/lib/module/*(react-native 조건, ESM)을 고르고 core/dev.js가 번들에 없음을 확인. stylo-native Jest 66개·루트 tsc(라이브러리+benchmark)·example tsc·example Jest 통과. 문서: 루트 AGENTS.md 레이아웃에 apps/example/ 한 줄 + 명령 표 '예제 앱' 행(expo start·tsc·Jest). 라이브러리 소스·다른 앱 변경 없음(yarn.lock만 갱신). typed routes 타입(.expo/types/router.d.ts)은 expo export가 생성하지 않으며 expo start가 생성; 생성 전에는 Href가 string을 허용해 tsc 통과.",
+      "capture_candidate": "TypeScript 6.0은 5.9까지의 'node_modules/@types/* 전역 자동 포함'을 하지 않는다(같은 디렉터리의 @types 패키지도 TS 6.0.3에서 TS2304, 5.9.3은 통과 — 직접 재현) — Jest 전역(test/expect)을 쓰는 앱은 tsconfig에 `types: ['jest']`를 명시해야 하며 expo/tsconfig.base는 types를 설정하지 않는다; 또 expo-router `renderRouter`는 @testing-library/react-native 14(async render)에서 Promise를 돌려주므로 문서('13.x 필요')와 달리 `await renderRouter(...)` 후 `screen` 쿼리로 쓰면 동작한다(Promise에 붙은 getPathname 등 헬퍼만 소실)."
     },
     {
       "step": 1,
@@ -61,5 +64,6 @@
         "docs/conventions/typescript.md"
       ]
     }
-  ]
+  ],
+  "created_at": "2026-09-14T21:38:49+0900"
 }
