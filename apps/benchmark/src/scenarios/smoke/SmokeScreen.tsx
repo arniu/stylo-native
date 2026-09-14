@@ -14,7 +14,7 @@ const styles = createStyleSheet((t) => ({
   card: { backgroundColor: t.colors.card, borderRadius: t.radius.md, padding: t.space.md, marginBottom: t.space.md },
   text: { color: t.colors.fg, fontSize: 14 },
   title: { color: t.colors.fg, fontSize: 18, fontWeight: '700', marginBottom: t.space.md },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }, // theme 비의존 → theme 간 dedupe 대상
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   button: variants({
     base: { paddingVertical: t.space.sm, paddingHorizontal: t.space.md, borderRadius: t.radius.sm },
     axes: {
@@ -45,7 +45,6 @@ function evaluate(entries: readonly Entry[]): Check[] {
   push('themed idempotent (same theme → same sheet)', lightsBefore.every((e) => e.s === l1.s));
   push('themed identity swap (dark sheet !== light sheet)', d.s !== l1.s);
   push('themed keys differ across themes (card)', d.s.card !== l1.s.card);
-  push('static key dedupe across themes (row)', d.s.row === l1.s.row);
   push('toggle back → same sheet identity', l2.s === l1.s);
 
   const s = l1.s;

@@ -1,8 +1,8 @@
 import React, { StrictMode } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { render, act } from '@testing-library/react-native';
 import { createStyleSheet, defineThemes, useStyles, ThemeProvider } from '../index';
-import { __resetForTests, __setDedupe, resolveStyles } from '../core/index';
+import { __resetForTests, resolveStyles } from '../core/index';
 import { light, dark } from './theme';
 
 beforeEach(() => __resetForTests());
@@ -40,7 +40,7 @@ describe('themed sheet', () => {
     expect(resolveStyles(styles, handles.light)).toBe(seen[0]);
   });
 
-  test('theme 전환 시 sheet identity swap + static 키 dedupe(깊이 ≤ 2) + 되돌리면 같은 객체', async () => {
+  test('theme 전환 시 sheet identity swap(theme마다 StyleSheet.create 1회, 같은 key 순서) + 되돌리면 같은 객체', async () => {
     const { handles, store } = defineThemes({ light, dark }, 'light');
     const styles = makeSheet();
     const seen: Array<Record<string, unknown>> = [];
@@ -49,52 +49,39 @@ describe('themed sheet', () => {
       seen.push(s);
       return <View style={s.card as never} />;
     }
+    const spy = jest.spyOn(StyleSheet, 'create');
     await render(
       <ThemeProvider store={store}>
         <Card />
       </ThemeProvider>,
     );
     const sLight = seen[seen.length - 1];
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(Object.keys(spy.mock.calls[0][0])).toEqual(['card', 'row', 'shadow', 'transform']); // plain 키 전부 1회
     await act(async () => store.set('dark'));
     const sDark = seen[seen.length - 1];
+    expect(spy).toHaveBeenCalledTimes(2);
+    expect(Object.keys(spy.mock.calls[1][0])).toEqual(['card', 'row', 'shadow', 'transform']);
+    spy.mockRestore();
     expect(sDark).not.toBe(sLight);
     expect(sDark.card).not.toBe(sLight.card);
-    expect(sDark.row).toBe(sLight.row); // theme 무관 키 공유
-    expect(sDark.shadow).toBe(sLight.shadow); // 중첩 plain object 한 단계 더 비교 → 공유
-    expect(sDark.transform).not.toBe(sLight.transform); // 배열 원소가 theme마다 새 객체 → 공유 안 함
+    expect(Object.keys(sDark)).toEqual(Object.keys(sLight)); // theme 간 key 순서 동일
     await act(async () => store.set(handles.light));
     expect(seen[seen.length - 1]).toBe(sLight);
     await act(async () => store.set('dark'));
     expect(seen[seen.length - 1]).toBe(sDark);
   });
 
-  test('__setDedupe(false)(벤치용 dedupe 스위치): static 키·중첩 객체를 theme 간 공유하지 않음, 되돌리면 공유', () => {
-    const { handles } = defineThemes({ light, dark }, 'light');
-    __setDedupe(false);
-    try {
-      const styles = makeSheet();
-      const sLight = resolveStyles(styles, handles.light);
-      const sDark = resolveStyles(styles, handles.dark);
-      expect(sDark.row).not.toBe(sLight.row);
-      expect(sDark.shadow).not.toBe(sLight.shadow);
-    } finally {
-      __setDedupe(true);
-    }
-    const styles2 = makeSheet();
-    expect(resolveStyles(styles2, handles.dark).row).toBe(resolveStyles(styles2, handles.light).row);
-  });
-
-  test('다른 theme를 먼저 선택해도 canonical = initial(먼저 build)', () => {
+  test('다른 theme를 먼저 선택하면 그 theme만 build(initial 선행 build 없음)', () => {
     const { handles } = defineThemes({ light, dark }, 'light');
     const styles = makeSheet();
     const factorySpy = jest.spyOn(styles, 'factory');
-    const sDark = resolveStyles(styles, handles.dark);
+    resolveStyles(styles, handles.dark);
+    expect(factorySpy).toHaveBeenCalledTimes(1);
+    expect(factorySpy.mock.calls[0][0]).toBe(dark);
+    resolveStyles(styles, handles.light);
     expect(factorySpy).toHaveBeenCalledTimes(2);
-    expect(factorySpy.mock.calls[0][0]).toBe(light);
-    expect(factorySpy.mock.calls[1][0]).toBe(dark);
-    const sLight = resolveStyles(styles, handles.light);
-    expect(factorySpy).toHaveBeenCalledTimes(2);
-    expect(sDark.row).toBe(sLight.row);
+    expect(factorySpy.mock.calls[1][0]).toBe(light);
   });
 
   test('escape hatch 함수는 그대로 통과(uncached), dev에서 결과 freeze', () => {

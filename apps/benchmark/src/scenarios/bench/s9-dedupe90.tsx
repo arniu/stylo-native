@@ -1,10 +1,10 @@
-// S9 dedupe static-90: S5와 같은 규모(1000 items, 50 defs)·같은 전환 측정이나 sheet 키 20개 중 18개(90%)가 theme를 읽지 않는 static 값(중첩 객체 shadowOffset·배열 transform/fontVariant 포함), 2개만 themed.
-// d-on = dedupe on / d-off = dedupe off(__setDedupe). run마다 __resetForTests() 후 run 전용 defineThemes·def K개를 새로 만들어 캐시가 빈 상태에서 build가 dedupe를 거치게 한다.
+// S9 static-90: S5와 같은 규모(1000 items, 50 defs)·같은 전환 측정이나 sheet 키 20개 중 18개(90%)가 theme를 읽지 않는 static 값(중첩 객체 shadowOffset·배열 transform/fontVariant 포함), 2개만 themed.
+// d = stylo. run마다 __resetForTests() 후 run 전용 defineThemes·def K개를 새로 만들어 캐시가 빈 상태에서 첫 전환이 build를 포함하게 한다.
 // 전환은 run 전용 store의 set()을 ctx.step()과 같은 동기 tick에 호출해 setHost와 한 commit으로 batch된다(t0→commit 안에 theme 전환 렌더 포함).
-// first = step1(→dark cold: K개 build + canonical 비교), second = step3(→dark warm: 공유 객체 identity vs 새 객체)
+// first = step1(→dark cold: K개 build), second = step3(→dark warm)
 import { Text, View } from 'react-native';
 import { ThemeProvider, createStyleSheet, defineThemes, useStyles, type ThemeHandle, type ThemeStore } from 'stylo-native';
-import { __resetForTests, __setDedupe } from 'stylo-native/core';
+import { __resetForTests } from 'stylo-native/core';
 import type { BenchRoot, BenchScenario, Impl } from 'bench-harness';
 import { dark, light, type AppTheme } from '../../theme';
 import { Sentinel, resetSentinel, sentinelLog } from './sheets';
@@ -71,13 +71,12 @@ function verify(): boolean {
   return sentinelLog.every((e, idx) => e.value === (idx % 2 === 1 ? dark.colors.card : light.colors.card));
 }
 
-function impl(key: string, label: string, dedupe: boolean): Impl {
+function impl(key: string, label: string): Impl {
   return {
     key,
     label,
     run: async (ctx) => {
       resetSentinel();
-      __setDedupe(dedupe);
       __resetForTests();
       const t = defineThemes({ light, dark }, 'light');
       runStore = t.store;
@@ -94,7 +93,6 @@ function impl(key: string, label: string, dedupe: boolean): Impl {
       return { metrics: { first: steps[0], second: steps[2] }, steps, check: verify() };
     },
     after: () => {
-      __setDedupe(true);
       runDefs = [];
     },
   };
@@ -102,12 +100,9 @@ function impl(key: string, label: string, dedupe: boolean): Impl {
 
 export const S9: BenchScenario = {
   id: 'S9',
-  title: 'S9 dedupe static-90',
+  title: 'S9 static-90',
   unit: 'ms',
   primary: 'second',
-  compare: [
-    { target: 'd-on', baseline: 'd-off', metric: 'second', tag: 'H4/90' },
-    { target: 'd-on', baseline: 'd-off', metric: 'first', tag: 'H4/90 first' },
-  ],
-  impls: [impl('d-on', 'stylo dedupe on', true), impl('d-off', 'stylo dedupe off', false)],
+  compare: [],
+  impls: [impl('d', 'stylo')],
 };

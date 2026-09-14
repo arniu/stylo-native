@@ -1,6 +1,6 @@
 // S10 reanimated worklet capture: 100 animated card(Animated.View + useAnimatedStyle, 카드마다 shared value 1개가 opacity/translate를 구동), def 50개(카드 2개가 sheet 1개 공유), light↔dark 전환 ×4.
 // whole-sheet = worklet이 useStyles 결과 s 전체를 캡처해 안에서 s.card.backgroundColor를 읽음(deps는 closure에서 자동) / primitives = 렌더에서 bg만 뽑아 worklet은 그 문자열만 캡처(deps [s] 명시).
-// -s = sheet 키 8개, -l = 키 48개. 모든 키가 theme color를 읽어 light/dark 사이 dedupe 공유 객체가 없다(캡처 시 sheet 전체가 새 객체).
+// -s = sheet 키 8개, -l = 키 48개. 모든 키가 theme color를 읽는다(캡처 시 sheet 전체가 새 객체).
 // run마다 createTheme(dark)로 dark sheet가 새 객체: first(1번째 전환 →dark)는 stylo build와 worklets 직렬화 모두 cold, switch(2번째 전환 →light)는 둘 다 warm
 // (worklets의 serializable cache는 객체 identity 기준이라 mount 때 직렬화한 light sheet를 재사용).
 // mount = t0→마지막 onLayout(컨테이너 + 마지막 카드). first/switch = t0→commit(마지막 useLayoutEffect). settleFirst/settle = 같은 전환의 t0→passive effect 뒤 microtask

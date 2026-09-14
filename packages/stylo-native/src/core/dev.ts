@@ -61,7 +61,7 @@ export function w3ReleasedSelected(h: ThemeHandle): void {
 export function w4ReleaseInitial(): void {
   if (once('W4')) {
     console.error(
-      '[stylo] releaseTheme(): the initial theme cannot be released; it is the fallback and dedupe baseline.',
+      '[stylo] releaseTheme(): the initial theme cannot be released; it is the fallback.',
     );
   }
 }
@@ -146,7 +146,7 @@ export function w11NonFresh(): never {
 
 export function w12ShapeMismatch(h: ThemeHandle, diff: string): never {
   throw new Error(
-    `[stylo] The factory produced a different sheet shape for theme "${handleLabel(h)}" than for the initial theme (${diff}). All themes must produce the same keys, the same variant axes and the same value kinds.`,
+    `[stylo] The factory produced a different sheet shape for theme "${handleLabel(h)}" than for the theme built first (${diff}). All themes must produce the same keys, the same variant axes and the same value kinds.`,
   );
 }
 
@@ -301,7 +301,6 @@ export const RAW: unique symbol = Symbol.for('stylo-native/raw');
 const ALLOW = new Set<string>([
   'slots',
   'factory',
-  'canonical',
   'meta',
   'constructor',
   'then',

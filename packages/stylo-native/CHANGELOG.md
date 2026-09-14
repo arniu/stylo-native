@@ -5,6 +5,12 @@ All notable changes to `stylo-native` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Removed
+
+- Structural dedupe of theme-independent style objects across themes (the `canonical` slot comparison in the build path and the `__setDedupe` benchmark switch on `stylo-native/core`). Re-judged on a physical iPhone release build (`ios-device-release`) with the static-90% sheet scenario (S9): dedupe on vs off stayed within noise, so the code is removed rather than kept behind a switch. Each theme now registers its own style objects via one `StyleSheet.create` per build; key order across themes is unchanged.
+
 ## 0.1.0 - 2026-09-14
 
 Initial public release.

@@ -99,7 +99,7 @@ export const H11: BenchScenario = {
 
 // H12: instanceof ThemedSheet vs data-property tag 비교
 const Cls = Object.getPrototypeOf(def).constructor as new (...a: never[]) => object;
-const tagged = { tag: 1, slots, factory: null, canonical: undefined, meta: undefined };
+const tagged = { tag: 1, slots, factory: null, meta: undefined };
 const plainA = { tag: 0 };
 function runInstanceof(): number {
   let s = 0;

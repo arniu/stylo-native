@@ -1,8 +1,7 @@
-// createStyleSheet(static/themed), buildSlot/buildSheet(cold path: factory 실행 → dedupe → StyleSheet.create), resolveStyles, dev Proxy 적용, static sheet의 variants marker 부분집합 처리.
+// createStyleSheet(static/themed), buildSlot/buildSheet(cold path: factory 실행 → StyleSheet.create), resolveStyles, dev Proxy 적용, static sheet의 variants marker 부분집합 처리.
 import { G, registerDef } from './global';
 import type { ThemedSheet, ThemeHandle } from './global';
 import { createStyles } from './rn';
-import { isDedupeEnabled, shallowEq2 } from './dedupe';
 import { deriveShape, isVariantDecl, makeTable, makeVariantFn } from './variants';
 import type { DefMeta, ThemeSlot, VariantShape, VariantTable } from './internal';
 import type { Axes, FactorySheetInput, Resolve, SheetInput, StyloTheme, ValidSheet, VariantDecl } from './types';
@@ -55,7 +54,7 @@ function createStatic(obj: Record<string, unknown>): object {
     if (isVariantDecl(v)) {
       const shape = deriveShape(v);
       if (__DEV__ && shape.size > dev.VARIANT_SIZE_LIMIT) dev.w14VariantTooLarge(-staticId, k, shape.size);
-      obj[k] = makeVariantFn(makeTable(shape, v), undefined, 0, -staticId, k);
+      obj[k] = makeVariantFn(makeTable(shape, v), -staticId, k);
     } else {
       obj[k] = plain[k]; // RN: 같은 객체(no-op). RNW: create가 값을 바꾸면 그 결과를 따른다.
     }
@@ -78,8 +77,6 @@ export function buildSlot(def: ThemedSheet<unknown>, h: ThemeHandle): object {
     return buildSheet(def, h, false); // detached: 캐시 미기록, 매 렌더 재빌드
   }
   if (__DEV__ && G.store === undefined) dev.w25NoThemes();
-  const initial = G.store!.initial;
-  if (def.canonical === undefined && h !== initial) buildSlot(def, initial); // canonical 결정성
   return buildSheet(def, h, true);
 }
 
@@ -142,39 +139,33 @@ function buildSheet(def: ThemedSheet<unknown>, h: ThemeHandle, store: boolean): 
   const shapes = meta.shapes;
   const plain: Record<string, unknown> = {};
   const tables: VariantTable[] = [];
-  const canon = isDedupeEnabled() ? def.canonical : undefined;
-  const canonSheet = canon !== undefined ? (canon.sheet as Record<string, unknown>) : undefined;
   for (let i = 0, j = 0; i < keys.length; i++) {
     const k = keys[i];
     const kd = kind[i];
     if (kd === 1) {
       tables.push(makeTable(shapes[j++], raw[k] as VariantDecl<Axes>));
     } else if (kd === 0) {
-      const v = raw[k];
-      if (!(canonSheet !== undefined && shallowEq2(v, canonSheet[k]))) plain[k] = v;
+      plain[k] = raw[k];
     }
   }
-  createStyles(plain); // plain style 객체만. 1회. dedupe된 객체는 다시 넘기지 않음
+  createStyles(plain); // plain style 객체만. 1회
 
   const sheet: Record<string, unknown> = {};
   for (let i = 0, j = 0; i < keys.length; i++) {
     const k = keys[i];
     const kd = kind[i];
     if (kd === 1) {
-      sheet[k] = makeVariantFn(tables[j], __DEV__ ? dev.unwrap(def) : def, j, defId, k);
+      sheet[k] = makeVariantFn(tables[j], defId, k);
       j++;
     } else if (kd === 2) {
       const fn = raw[k] as (...a: unknown[]) => object;
       sheet[k] = __DEV__ ? (...a: unknown[]): object => Object.freeze(fn(...a)) : fn;
     } else {
-      sheet[k] = Object.prototype.hasOwnProperty.call(plain, k) ? plain[k] : canonSheet![k];
+      sheet[k] = plain[k];
     }
   }
   if (__DEV__) Object.freeze(sheet);
   const slot: ThemeSlot = { handle: h, sheet, tables };
-  if (store) {
-    def.slots[h.i] = slot;
-    if (h === G.store!.initial) def.canonical = slot;
-  }
+  if (store) def.slots[h.i] = slot;
   return sheet;
 }

@@ -8,18 +8,16 @@ import type { DefMeta, DevState, StyloGlobal, ThemeSlot } from './internal';
  * (내부 이름 ThemedDef(G.ThemedDef)와 같은 클래스. 공개 선언 이름은 ThemedSheet.)
  */
 export class ThemedSheet<R> {
-  // 타입 전용 brand. 초기화자 없는 타입 전용 필드는 Babel TS 플러그인(allowDeclareFields=false)이 제거 → 런타임 필드 없음(4필드 고정 shape)
+  // 타입 전용 brand. 초기화자 없는 타입 전용 필드는 Babel TS 플러그인(allowDeclareFields=false)이 제거 → 런타임 필드 없음(3필드 고정 shape)
   private readonly __stylo!: R;
   // 공개 phantom: 선언 emit에서 private 멤버의 타입이 소거되어 R 분산이 사라지므로(타입 프로브로 확인) 공변 R을 공개 optional 필드로 남긴다. 초기화자 없음 → 런타임 필드 없음.
   readonly __r?: R;
   /** @internal */ readonly factory: (t: StyloTheme) => object;
   /** @internal */ readonly slots: Array<ThemeSlot | undefined>;
-  /** @internal */ canonical: ThemeSlot | undefined;
   /** @internal */ meta: DefMeta | undefined;
   private constructor(factory: (t: StyloTheme) => object) {
     this.factory = factory;
     this.slots = [];
-    this.canonical = undefined;
     this.meta = undefined;
   }
 }

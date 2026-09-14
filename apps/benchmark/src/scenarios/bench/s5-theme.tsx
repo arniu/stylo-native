@@ -1,9 +1,9 @@
-// S5 theme switch ×20: 1000 items(50 distinct defs), light↔dark. b = StyleSheet+useContext+useMemo, d = stylo, dp = d + prewarm, dn = d + dedupe off(H4)
+// S5 theme switch ×20: 1000 items(50 distinct defs), light↔dark. b = StyleSheet+useContext+useMemo, d = stylo, dp = d + prewarm
 // 매 run마다 dark handle을 createTheme으로 새로 만들어(cold slots) 첫 전환이 항상 lazy build를 포함하게 한다. first = step1(→dark cold), second = step3(→dark warm)
 import { useContext, useMemo, type ComponentType } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { ThemeProvider, createStyleSheet, createTheme, releaseTheme, useStyles, type ThemeHandle } from 'stylo-native';
-import { __setDedupe, prewarm } from 'stylo-native/core';
+import { prewarm } from 'stylo-native/core';
 import { median, sum, type BenchRoot, type BenchScenario, type Impl } from 'bench-harness';
 import { dark, handles, light, type AppTheme } from '../../theme';
 import { Sentinel, ThemeObjCtx, makeStyles, resetSentinel, sentinelLog } from './sheets';
@@ -65,7 +65,7 @@ function verify(): boolean {
   return sentinelLog.every((e, idx) => e.value === (idx % 2 === 1 ? dark.colors.card : light.colors.card));
 }
 
-function impl(key: string, label: string, Root: BenchRoot, mode: 'b' | 'd' | 'dp' | 'dn'): Impl {
+function impl(key: string, label: string, Root: BenchRoot, mode: 'b' | 'd' | 'dp'): Impl {
   return {
     key,
     label,
@@ -73,7 +73,6 @@ function impl(key: string, label: string, Root: BenchRoot, mode: 'b' | 'd' | 'dp
       resetSentinel();
       darkObj = { ...dark, colors: { ...dark.colors } };
       if (mode !== 'b') {
-        if (mode === 'dn') __setDedupe(false);
         darkHandle = createTheme(darkObj);
         if (mode === 'dp') prewarm(darkHandle, defs);
       }
@@ -94,7 +93,6 @@ function impl(key: string, label: string, Root: BenchRoot, mode: 'b' | 'd' | 'dp
         releaseTheme(darkHandle);
         darkHandle = null;
       }
-      __setDedupe(true);
     },
   };
 }
@@ -109,8 +107,6 @@ export const S5: BenchScenario = {
     { target: 'd', baseline: 'b', metric: 'first', tag: 'H2 first switch(cold)' },
     { target: 'd', baseline: 'b', metric: 'perSwitch', tag: 'parity steady' },
     { target: 'dp', baseline: 'd', metric: 'first', tag: 'H2 prewarm' },
-    { target: 'dn', baseline: 'd', metric: 'perSwitch', tag: 'H4 dedupe off vs on' },
-    { target: 'dn', baseline: 'd', metric: 'first', tag: 'H4 dedupe off vs on(first)' },
   ],
-  impls: [impl('b', 'StyleSheet + useContext + useMemo', RootB, 'b'), impl('d', 'stylo', RootD, 'd'), impl('dp', 'stylo + prewarm', RootD, 'dp'), impl('dn', 'stylo dedupe off', RootD, 'dn')],
+  impls: [impl('b', 'StyleSheet + useContext + useMemo', RootB, 'b'), impl('d', 'stylo', RootD, 'd'), impl('dp', 'stylo + prewarm', RootD, 'dp')],
 };

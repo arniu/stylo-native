@@ -100,7 +100,6 @@ function releaseInternal(h: ThemeHandle): void {
   forEachLiveDef((def) => {
     const s = def.slots[i];
     if (s !== undefined && s.handle === h) def.slots[i] = undefined;
-    if (def.canonical !== undefined && def.canonical.handle === h) def.canonical = undefined;
   });
   (h as Mutable<ThemeHandle>).released = true;
   G.freeIndices.push(i);

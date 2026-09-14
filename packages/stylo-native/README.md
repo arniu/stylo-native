@@ -391,7 +391,7 @@ Everything above that is not a hook or component — `createStyleSheet`, `varian
 - `resolveStyles(sheet, handle)` → the sheet for that handle — the non-hook selector used by class components and non-React code; reads the same cache as `useStyles`.
 - `prewarm(handle, sheets?)` → `void` — builds the per-theme sheets ahead of time (all live sheets if `sheets` is omitted) so the first switch to that theme is a cache hit. Variant combinations are not prefilled. Call it after the first paint, in idle time. **Exported from `stylo-native/core` only.**
 
-Functions prefixed with `__` (`__resetForTests`, `__setDedupe`) exist for the library's own tests and benchmarks and are not part of the supported API.
+Functions prefixed with `__` (`__resetForTests`) exist for the library's own tests and benchmarks and are not part of the supported API.
 
 ## License
 

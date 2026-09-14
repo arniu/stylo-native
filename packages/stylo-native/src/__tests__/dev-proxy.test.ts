@@ -55,7 +55,7 @@ describe('dev Proxy', () => {
     defineThemes({ light, dark }, 'light');
     const styles = createStyleSheet((t) => ({ card: { backgroundColor: t.colors.bg } }));
     const spread = { ...(styles as object) } as Record<string, unknown>;
-    expect(Object.keys(spread)).toEqual(['factory', 'slots', 'canonical', 'meta']);
+    expect(Object.keys(spread)).toEqual(['factory', 'slots', 'meta']);
     expect(useStyles(spread)).toBe(spread);
     useStyles(spread);
     expect(err).toHaveBeenCalledTimes(1);

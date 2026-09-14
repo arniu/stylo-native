@@ -56,7 +56,7 @@ import type { ThemedSheet, ThemeHandle } from './global';
 export type { ThemedSheet, ThemeHandle };
 
 export interface ThemeStore<N extends string = string> {
-  /** no-Provider fallback · dedupe canonical. 해제 불가 */
+  /** no-Provider fallback. 해제 불가 */
   readonly initial: ThemeHandle;
   /** 렌더 중 호출 금지. bridge와 비-React 코드 전용 */
   get(): ThemeHandle;

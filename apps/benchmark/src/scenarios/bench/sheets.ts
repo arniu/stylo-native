@@ -1,4 +1,4 @@
-// 시나리오 공용 sheet 정의. 키 6개 중 3개는 theme 무관(static, dedupe 대상), 3개는 themed.
+// 시나리오 공용 sheet 정의. 키 6개 중 3개는 theme 무관(static), 3개는 themed.
 import { createContext, useLayoutEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import { createStyleSheet } from 'stylo-native';

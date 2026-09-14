@@ -391,7 +391,7 @@ dev 빌드에서 라이브러리는 `[stylo]` 접두 진단(카탈로그 W1~W26)
 - `resolveStyles(sheet, handle)` → 그 handle의 sheet — class component와 비-React 코드가 쓰는 non-hook 선택기. `useStyles`와 같은 캐시를 읽습니다.
 - `prewarm(handle, sheets?)` → `void` — theme별 sheet를 미리 build해(`sheets` 생략 시 살아 있는 sheet 전부) 그 theme으로의 첫 전환이 캐시 hit이 되게 합니다. variant 조합은 미리 채우지 않습니다. 첫 paint 이후 idle에서 호출하세요. **`stylo-native/core`에서만 export됩니다.**
 
-`__` 접두 함수(`__resetForTests`, `__setDedupe`)는 라이브러리 자체 테스트·벤치마크용이며 지원되는 API가 아닙니다.
+`__` 접두 함수(`__resetForTests`)는 라이브러리 자체 테스트·벤치마크용이며 지원되는 API가 아닙니다.
 
 ## 라이선스
 

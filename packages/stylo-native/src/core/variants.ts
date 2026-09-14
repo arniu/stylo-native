@@ -1,9 +1,7 @@
 // variants: mixed-radix 정수 index, entry index별 lazy, boolean axis false 합성, StyleSheet.create에는 plain 객체만.
 import { createStyles } from './rn';
-import { isDedupeEnabled, shallowEq2 } from './dedupe';
 import type { Args, Axes, Style, VariantDecl, VariantFn } from './types';
 import type { VariantShape, VariantTable } from './internal';
-import type { ThemedSheet } from './global';
 // release 번들 제외: Metro가 __DEV__를 리터럴로 인라인 → 상수 접기로 require 호출이 사라져 dev 모듈이 의존성에서 빠진다(release 번들에 `[stylo]` 문자열 0건·소스맵에 dev 모듈 없음으로 확인).
 const dev: typeof import('./dev') = __DEV__ ? require('./dev') : (null as never);
 
@@ -23,7 +21,7 @@ export function isVariantDecl(v: unknown): v is VariantDecl<Axes> {
   return typeof v === 'object' && v !== null && (v as { __v?: unknown }).__v === 1;
 }
 
-/** theme 독립 shape. canonical build에서 파생. @internal */
+/** theme 독립 shape. 첫 build에서 파생. @internal */
 export function deriveShape(decl: VariantDecl<Axes>): VariantShape {
   const axes = Object.keys(decl.axes);
   const n = axes.length;
@@ -97,8 +95,8 @@ export function makeTable(shape: VariantShape, decl: VariantDecl<Axes>): Variant
   return { shape, base: decl.base, axisStyles, entries: new Array<Style | undefined>(shape.size) };
 }
 
-/** cold path. base → 축 선언 순서 assign → canonical 같은 index와 shallowEq2로 공유 → fresh면 StyleSheet.create({ e }).e. @internal */
-export function fillEntry(table: VariantTable, idx: number, canonical: VariantTable | undefined): Style {
+/** cold path. base → 축 선언 순서 assign → StyleSheet.create({ e }).e. @internal */
+export function fillEntry(table: VariantTable, idx: number): Style {
   const shape = table.shape;
   const n = shape.axes.length;
   const e: Record<string, unknown> = {};
@@ -110,27 +108,13 @@ export function fillEntry(table: VariantTable, idx: number, canonical: VariantTa
     rem -= o * st;
     Object.assign(e, table.axisStyles[j][o]);
   }
-  if (canonical !== undefined && canonical !== table) {
-    let c = canonical.entries[idx];
-    if (c === undefined) c = fillEntry(canonical, idx, undefined);
-    if (shallowEq2(e, c)) {
-      table.entries[idx] = c;
-      return c;
-    }
-  }
   const fresh = createStyles({ e: e as Style }).e;
   table.entries[idx] = fresh;
   return fresh;
 }
 
 /** sheet 값이 되는 closure. release 경로는 mixed-radix index 계산 + entries 조회만(할당 0, 미스 시에만 fillEntry). dev는 W15/W16 wrapper를 덧씌운다. @internal */
-export function makeVariantFn(
-  table: VariantTable,
-  def: ThemedSheet<unknown> | undefined,
-  j: number,
-  defId: number,
-  key: string,
-): VariantFn<Axes> {
+export function makeVariantFn(table: VariantTable, defId: number, key: string): VariantFn<Axes> {
   const shape = table.shape;
   const entries = table.entries;
   const axes = shape.axes;
@@ -140,13 +124,11 @@ export function makeVariantFn(
   const defaultOrd = shape.defaultOrd;
   const defaultIndex = shape.defaultIndex;
   const n = axes.length;
-  const canonicalTable = (): VariantTable | undefined =>
-    def !== undefined && def.canonical !== undefined && isDedupeEnabled() ? def.canonical.tables[j] : undefined;
 
   const fn: VariantFn<Axes> = function variantFn(args?: Args<Axes>): Style {
     if (args === undefined) {
       const d = entries[defaultIndex];
-      return d !== undefined ? d : fillEntry(table, defaultIndex, canonicalTable());
+      return d !== undefined ? d : fillEntry(table, defaultIndex);
     }
     let idx = 0;
     for (let k = 0; k < n; k++) {
@@ -163,7 +145,7 @@ export function makeVariantFn(
       idx += o * stride[k];
     }
     const e = entries[idx];
-    return e !== undefined ? e : fillEntry(table, idx, canonicalTable());
+    return e !== undefined ? e : fillEntry(table, idx);
   };
   if (!__DEV__) return fn;
   return function devVariantFn(args?: Args<Axes>): Style {

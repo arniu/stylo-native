@@ -51,18 +51,6 @@ describe('variants', () => {
     spy.mockRestore();
   });
 
-  test('theme 간 entry dedupe: canonical 같은 index와 구조 동일하면 공유', () => {
-    const { handles } = defineThemes({ light, dark }, 'light');
-    const styles = createStyleSheet((t) => ({
-      v: variants({ base: { height: 1 }, axes: { tone: { plain: {}, accent: { color: t.colors.accent } } } }),
-    }));
-    const sDark = resolveStyles(styles, handles.dark);
-    const sLight = resolveStyles(styles, handles.light);
-    expect(sDark.v({ tone: 'plain' })).toBe(sLight.v({ tone: 'plain' }));
-    expect(sDark.v({ tone: 'accent' })).not.toBe(sLight.v({ tone: 'accent' }));
-    expect(sDark.v({ tone: 'accent' })).toEqual({ height: 1, color: '#6af' });
-  });
-
   test('release 경로: 미선언 값은 default ordinal(경고 없음), 모르는 키 무시', () => {
     const styles = createStyleSheet({ v: variants({ axes: { tone: { a: { width: 1 }, b: { width: 2 } } } }) });
     const spy = jest.spyOn(console, 'error').mockImplementation(() => {});

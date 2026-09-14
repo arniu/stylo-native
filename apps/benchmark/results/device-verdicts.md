@@ -1,0 +1,3 @@
+H4: 효과 없음 — regime ios-device-release, 파일 ios-device-release-20260914.json, second=within noise, first=within noise, 조치=코드 삭제
+
+근거(수치는 summary.md·결과 JSON에만): H4는 S9 static-90의 `H4/90`(second)·`H4/90 first`(first) compare verdict(ADR-013 noise rule)로만 판정했다. `d-on`이 `d-off`보다 `faster (outside noise)`인 metric이 없어 효과 없음. 참고 regime `ios-device-release-compiler-off-20260914.json`의 S9도 두 metric 모두 within noise(판정 근거 아님). 조치는 ADR-009대로 코드 삭제 — `src/core/dedupe.ts`·`__setDedupe`·`ThemedSheet.canonical`·`buildSheet`/`fillEntry`의 canonical 분기, S5 `dn`·S9 `d-off` impl 제거. hot path(`useStyles`·`resolveStyles`·variant 호출)는 불변.

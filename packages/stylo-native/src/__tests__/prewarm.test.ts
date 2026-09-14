@@ -12,12 +12,12 @@ describe('prewarm', () => {
     const fa = jest.spyOn(a, 'factory');
     const fb = jest.spyOn(b, 'factory');
     prewarm(handles.dark);
-    expect(fa).toHaveBeenCalledTimes(2); // canonical(initial) 먼저 + dark
-    expect(fb).toHaveBeenCalledTimes(2);
+    expect(fa).toHaveBeenCalledTimes(1); // dark만
+    expect(fb).toHaveBeenCalledTimes(1);
     expect(unwrap(a).slots[handles.dark.i]!.handle).toBe(handles.dark);
     expect(unwrap(b).slots[handles.dark.i]!.tables[0].entries.filter((e) => e !== undefined)).toEqual([]);
     prewarm(handles.dark);
-    expect(fa).toHaveBeenCalledTimes(2); // 멱등
+    expect(fa).toHaveBeenCalledTimes(1); // 멱등
     expect(resolveStyles(a, handles.dark)).toBe(unwrap(a).slots[handles.dark.i]!.sheet);
   });
 

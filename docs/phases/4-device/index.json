@@ -45,7 +45,7 @@
     {
       "step": 2,
       "name": "dedupe-verdict",
-      "status": "pending",
+      "status": "completed",
       "read_docs": [
         "docs/PRD.md",
         "docs/ARCHITECTURE.md",
@@ -57,7 +57,10 @@
         "apps/benchmark/src/scenarios/bench/s9-dedupe90.tsx",
         "apps/benchmark/results/summary.md",
         "docs/conventions/typescript.md"
-      ]
+      ],
+      "started_at": "2026-09-14T23:19:03+0900",
+      "summary": "H4 판정: 효과 없음 → dedupe 코드 삭제(ADR-009). 근거: ios-device-release-20260914.json S9 H4/90(second)·H4/90 first 모두 within noise(compiler-off 파일도 동일, 참고만). 산출물: (1) apps/benchmark/results/device-verdicts.md 신설 — 1행 `H4: 효과 없음 — regime ios-device-release, 파일 ios-device-release-20260914.json, second=within noise, first=within noise, 조치=코드 삭제`, 빈 줄, 근거 문단(수치 없음). step 3은 H4 줄 바로 아래에 판정 줄을 이어 붙이면 된다. (2) 라이브러리: src/core/dedupe.ts 삭제, core/index.ts의 __setDedupe export 제거, ThemedSheet 런타임 필드는 factory·slots·meta 3개(canonical 제거), buildSlot의 initial 선행 build 규칙 제거(첫 선택 theme만 build), buildSheet는 plain 키 전부를 StyleSheet.create 1회로 등록(theme 간 key 순서 동일), fillEntry(table, idx)·makeVariantFn(table, defId, key) 시그니처 축소, theme.ts releaseInternal·dev.ts ALLOW의 canonical 참조 제거. dev 문구 변경: W4 '…it is the fallback.'(dedupe baseline 삭제), W12 '…than for the theme built first'(meta는 첫 build된 theme에서 파생). hot path 불변: src/react/ diff 없음, resolveStyles 본문 동일, variant 호출 closure는 index 계산·entries[idx] 읽기 동일(miss 분기 호출만 fillEntry(table, idx)). (3) Jest: __setDedupe·canonical 테스트 삭제, themed.test에 theme별 StyleSheet.create 1회+plain 키 전부+key 순서 동일 단언 추가, prewarm 기대 호출 수 1, dev-proxy spread 키 [factory, slots, meta]. 64/64 통과, example 앱 Jest 11/11 통과. (4) 벤치: S5 dn impl·H4 compare 2건 제거, S9는 impl d 하나·compare []·title 'S9 static-90'(파일명 s9-dedupe90.tsx 유지), micro H12 mimic에서 canonical 제거, SmokeScreen의 'static key dedupe across themes' 체크 제거. (5) CHANGELOG Unreleased/Removed 항목(수치 없음), README(en/ko)의 __setDedupe 언급 제거. 남긴 것(다음 step 참고): docs/ARCHITECTURE.md(dedupe.ts 트리·/core entry의 __setDedupe)·AGENTS.md src/core 설명·PRD F002 데이터 모델은 dedupe를 여전히 서술 — 설계 문서라 이 step에서 건드리지 않음. ADR-009/PRD UC-10 5a의 '삭제 후 gate 3개 재측정'은 미수행(현재 results/의 실기기 JSON은 dedupe on 상태 커밋 c6d0e34 측정치).",
+      "capture_candidate": "최적화 기능(dedupe)을 걷어낼 때 그 기능이 강제하던 부수 규칙(canonical 결정성 때문에 initial theme slot을 먼저 build)에 무관한 진단(W12 theme 간 shape 불일치)이 암묵적으로 기대고 있었다 — 예상: dedupe 관련 테스트만 깨짐 / 실제: 'initial theme 기준' 메시지를 검증하던 W12 테스트가 다른 theme를 먼저 선택해도 initial이 먼저 build되는 순서에 의존해 실패. 해결: 진단의 기준점을 '첫 build된 theme'로 명시(문구·테스트를 build 순서에 독립적으로 재작성). 기능 삭제 시 그 기능이 만들던 '결정적 순서'에 기대는 다른 테스트·메시지를 grep으로 먼저 찾을 것."
     },
     {
       "step": 3,

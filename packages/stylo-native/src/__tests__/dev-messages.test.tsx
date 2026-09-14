@@ -59,7 +59,7 @@ describe('dev messages W1~W26', () => {
     expect(releaseTheme(handles.light)).toBe(false);
     expect(releaseTheme(handles.light)).toBe(false);
     expect(stylo(errs())).toEqual([
-      '[stylo] releaseTheme(): the initial theme cannot be released; it is the fallback and dedupe baseline.',
+      '[stylo] releaseTheme(): the initial theme cannot be released; it is the fallback.',
     ]);
   });
 
@@ -143,20 +143,23 @@ describe('dev messages W1~W26', () => {
     );
   });
 
-  test('W12 theme 간 sheet shape 불일치 → throw(키/kind/variant shape)', () => {
+  test('W12 theme 간 sheet shape 불일치(첫 build 기준) → throw(키/kind/variant shape)', () => {
     const { handles } = defineThemes({ light, dark }, 'light');
     const keys = createStyleSheet((t) => {
       const shape: Record<string, { width: number }> = t === light ? { a: { width: 1 } } : { b: { width: 1 } };
       return shape;
     });
+    resolveStyles(keys, handles.light);
     expect(() => resolveStyles(keys, handles.dark)).toThrow(
-      '[stylo] The factory produced a different sheet shape for theme "dark" than for the initial theme (key #0 "a" vs "b"). All themes must produce the same keys, the same variant axes and the same value kinds.',
+      '[stylo] The factory produced a different sheet shape for theme "dark" than for the theme built first (key #0 "a" vs "b"). All themes must produce the same keys, the same variant axes and the same value kinds.',
     );
     const kinds = createStyleSheet((t) => ({ a: t === light ? { width: 1 } : () => ({ width: 1 }) }) as never);
+    resolveStyles(kinds, handles.light);
     expect(() => resolveStyles(kinds, handles.dark)).toThrow(/kind of "a" style vs function/);
     const shapes = createStyleSheet((t) => ({
       v: variants({ axes: { tone: t === light ? { a: {}, b: {} } : { a: {}, c: {} } } }),
     }));
+    resolveStyles(shapes, handles.light);
     expect(() => resolveStyles(shapes, handles.dark)).toThrow(/variant axis "tone" values a\|b vs a\|c/);
   });
 
