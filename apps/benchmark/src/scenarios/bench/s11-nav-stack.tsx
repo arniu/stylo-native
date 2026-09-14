@@ -12,8 +12,7 @@ import { memo, useLayoutEffect } from 'react';
 import { View } from 'react-native';
 import { enableFreeze, freezeEnabled } from 'react-native-screens';
 import { createStyleSheet, useStyles } from 'stylo-native';
-import type { BenchRoot, BenchScenario, Impl } from '../../bench/harness';
-import { sleep } from '../../bench/stats';
+import { sleep, type BenchRoot, type BenchScenario, type Impl } from 'bench-harness';
 import { dark, store } from '../../theme';
 
 const N = 200;

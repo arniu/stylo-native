@@ -1,8 +1,8 @@
 # 벤치 결과 파일 스키마 (`apps/benchmark/results/*.json`)
 
-이 JSON은 이후 회귀 테스트의 baseline이다. 수집: `scripts/collect.mjs`(serve = HTTP POST 수신, ingest = 로그 파일에서 `STYLO_BENCH` 줄 추출). 요약: `node scripts/collect.mjs summary` → `summary.md`.
+이 JSON은 이후 회귀 테스트의 baseline이다. 수집: `packages/bench-harness/scripts/collect.mjs`(serve = HTTP POST 수신, ingest = 로그 파일에서 `STYLO_BENCH` 줄 추출; `--dir <results dir>` 기본값은 현재 작업 디렉터리의 `results/`). 요약: `node ../../packages/bench-harness/scripts/collect.mjs summary --dir results` → `summary.md`.
 
-파일명: `<platform>-<deviceKind>-<regime>[-compiler-off]-<yyyymmdd>.json` (예: `ios-simulator-release-20260914.json`, `ios-device-release-20260914.json`, `android-emulator-release-20260914.json`, `ios-simulator-dev-20260914.json`). 같은 이름이면 시나리오 단위로 덮어쓴다(`receivedAt`).
+파일명: `<platform>-<deviceKind>-<regime>[-compiler-off][-<lib>]-<yyyymmdd>.json` (예: `ios-simulator-release-20260914.json`, `ios-device-release-20260914.json`, `android-emulator-release-20260914.json`, `ios-simulator-dev-20260914.json`). `<lib>`는 경쟁 라이브러리 앱이 `--lib <tag>`로 붙이는 태그이고 이 앱(stylo)은 태그 없음. 같은 이름이면 시나리오 단위로 덮어쓴다(`receivedAt`).
 
 `h13-tsc-<yyyymmdd>.json`은 `scripts/h13-tsc.mjs`의 산출(tsc 타입체크 시간·instantiations 비교)로 아래와 다른 별도 스키마이며, `summary` 집계에서 제외된다.
 
@@ -59,12 +59,12 @@ warm-up 2 라운드 + 측정 10 라운드(S8은 0+3, S7은 0+1). 각 라운드�
 ## 실행
 
 ```
-# 수집기(호스트 LAN IP 확인: ipconfig getifaddr en0)
-node scripts/collect.mjs serve --platform ios --device-kind simulator --regime release --exit-on-done
+# 수집기(apps/benchmark에서 실행; 호스트 LAN IP 확인: ipconfig getifaddr en0)
+node ../../packages/bench-harness/scripts/collect.mjs serve --platform ios --device-kind simulator --regime release --dir results --exit-on-done
 # 앱(번들 시점 환경변수)
 EXPO_PUBLIC_BENCH_AUTORUN=1 EXPO_PUBLIC_BENCH_HOST=<ip>:8765 EXPO_PUBLIC_BENCH_COMMIT=$(git rev-parse --short HEAD) npx expo run:ios --configuration Release
 # 부분 실행(예: compiler off S4): EXPO_PUBLIC_BENCH_ONLY=S4
 # dev regime(H6): serve --regime dev + EXPO_PUBLIC_BENCH_ONLY=S2,S3,S4,S5 npx expo run:ios (Debug 기본 구성 = Metro dev 번들)
-# 로그에서 수집(dev/Metro, logcat, os_log): node scripts/collect.mjs ingest --file log.txt --platform … --device-kind … --regime …
-# gate 3개 판정(S3 d vs b total, S4 d vs a total, S5 d vs b second; SLOWER (outside noise)이거나 시나리오·impl이 없으면(missing) exit 1): node scripts/check-gates.mjs results/<file>.json
+# 로그에서 수집(dev/Metro, logcat, os_log): node ../../packages/bench-harness/scripts/collect.mjs ingest --file log.txt --platform … --device-kind … --regime … --dir results
+# gate 3개 판정(S3 d vs b total, S4 d vs a total, S5 d vs b second; SLOWER (outside noise)이거나 시나리오·impl이 없으면(missing) exit 1): node ../../packages/bench-harness/scripts/check-gates.mjs results/<file>.json
 ```

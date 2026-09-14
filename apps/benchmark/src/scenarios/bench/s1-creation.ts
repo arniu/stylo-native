@@ -2,7 +2,7 @@
 import { StyleSheet } from 'react-native';
 import { createStyleSheet } from 'stylo-native';
 import { resolveStyles } from 'stylo-native/core';
-import type { BenchScenario, Impl } from '../../bench/harness';
+import type { BenchScenario, Impl } from 'bench-harness';
 import { handles, type AppTheme } from '../../theme';
 
 const SHEETS = 500;

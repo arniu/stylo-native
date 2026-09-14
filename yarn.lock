@@ -3527,6 +3527,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"bench-harness@workspace:*, bench-harness@workspace:packages/bench-harness":
+  version: 0.0.0-use.local
+  resolution: "bench-harness@workspace:packages/bench-harness"
+  dependencies:
+    "@types/react": "npm:~19.2.2"
+    typescript: "npm:~6.0.3"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  languageName: unknown
+  linkType: soft
+
 "benchmark@workspace:apps/benchmark":
   version: 0.0.0-use.local
   resolution: "benchmark@workspace:apps/benchmark"
@@ -3535,6 +3547,7 @@ __metadata:
     "@react-navigation/native": "npm:^7.3.18"
     "@react-navigation/native-stack": "npm:^7.18.10"
     "@types/react": "npm:~19.2.2"
+    bench-harness: "workspace:*"
     expo: "npm:~57.0.22"
     expo-build-properties: "npm:~57.0.17"
     expo-constants: "npm:~57.0.0"

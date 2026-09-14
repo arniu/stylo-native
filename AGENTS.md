@@ -13,7 +13,8 @@ packages/stylo-native/      라이브러리(pure JS, react-native-builder-bob: C
   src/core/index.ts         `stylo-native/core` entry(React import 없음; react-native의 StyleSheet만 src/core/rn.ts 한 모듈에 격리)
   src/__tests__/            Jest(native 프로젝트 = @react-native/jest-preset, web 프로젝트 = react-native-web SSR, node 환경)
   src/__typetests__/        tsc 전용 타입 테스트(@ts-expect-error)
-apps/benchmark/             Expo SDK 57 앱(Hermes, New Architecture). smoke 화면 + 벤치 시나리오 등록 지점(src/scenarios/), 수집기·결과(scripts/, results/)
+packages/bench-harness/     private 벤치 하네스(빌드 없음, Metro가 TS 소스를 직접 읽음; peer react/react-native). src/ = BenchHost·runScenario·env·report·stats·types, scripts/ = collect.mjs(serve|ingest|summary, --dir·--lib)·check-gates.mjs
+apps/benchmark/             Expo SDK 57 앱(Hermes, New Architecture). smoke 화면 + 벤치 시나리오 등록 지점(src/scenarios/), 결과(results/), 앱 전용 스크립트(scripts/ h13-tsc·gen-s8)
 fixtures/jest-rn/           packed tarball 검증(@react-native/jest-preset, RN 최신) — npm으로 별도 설치
 fixtures/jest-expo/         packed tarball 검증(jest-expo) — npm으로 별도 설치
 docs/PRD.md                 제품 요구사항(§7 데이터 모델·§7.4 용어집이 도메인 용어의 단일 소스)
@@ -38,7 +39,7 @@ docs/.harness/              렌더러 입력(prd-input.json만 커밋, 나머지
 | tarball 검증(두 Jest preset) | `corepack yarn workspace stylo-native pack --out ../../fixtures/stylo-native.tgz` 후 `fixtures/*`에서 `npm uninstall stylo-native && npm install ../stylo-native.tgz && npm test`(같은 버전의 tarball은 npm 캐시가 재사용하므로 uninstall이 필요) |
 | tarball PM 호환 검증(npm 필수, bun·pnpm은 있으면) | `node scripts/verify-install.mjs [--keep]` — yarn pack → 임시 프로젝트에 npm/bun/pnpm 설치 후 `stylo-native`·`stylo-native/core` 해석(require → CJS, `--conditions=react-native` → ESM) 확인 |
 | 벤치 앱 | `cd apps/benchmark && npx expo-doctor && npx expo start` (iOS: `i`, web: `w`). 라이브러리 소스를 바꾸면 앱이 `lib/`를 읽으므로 먼저 `build` |
-| 벤치 수집·요약 | `apps/benchmark/results/README.md`의 절차(`node scripts/collect.mjs serve|ingest|summary`, regime 태그 필수) |
+| 벤치 수집·요약 | `apps/benchmark/results/README.md`의 절차(앱 디렉터리에서 `node ../../packages/bench-harness/scripts/collect.mjs serve|ingest|summary --dir results`, regime 태그 필수) |
 | React Compiler on/off | `apps/benchmark/app.json` → `expo.experiments.reactCompiler` |
 | 다음 phase 실행 | `harness:executing`(`docs/phases/index.json`의 첫 pending phase) |
 

@@ -1,4 +1,4 @@
-import type { BenchScenario } from '../../bench/harness';
+import type { BenchScenario } from 'bench-harness';
 import { H10, H11, H12, H7 } from './micro';
 import { S1 } from './s1-creation';
 import { S2 } from './s2-mount';

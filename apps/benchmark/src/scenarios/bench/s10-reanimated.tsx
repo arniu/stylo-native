@@ -12,8 +12,7 @@ import { Text, View } from 'react-native';
 import Animated, { useAnimatedReaction, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { ThemeProvider, createStyleSheet, createTheme, releaseTheme, useStyles, type ThemeHandle } from 'stylo-native';
-import type { BenchRoot, BenchScenario, Impl } from '../../bench/harness';
-import { sleep } from '../../bench/stats';
+import { sleep, type BenchRoot, type BenchScenario, type Impl } from 'bench-harness';
 import { dark, handles, light, type AppTheme } from '../../theme';
 
 const N = 100;

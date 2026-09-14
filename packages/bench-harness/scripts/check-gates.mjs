@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 재검토 gate 3개를 결과 JSON 하나에서 판정한다(노이즈 규칙은 collect.mjs의 compare 하나만 쓴다).
-//   node scripts/check-gates.mjs <results.json>
+//   node packages/bench-harness/scripts/check-gates.mjs <results.json>
 // gate1 = S3 d vs b total, gate2 = S4 d vs a total, gate3 = S5 d vs b second.
 // 게이트마다 `gateN <scenario> <target> vs <baseline> <metric>: <verdict>` 한 줄. 하나라도 SLOWER (outside noise)이거나
 // 시나리오·impl·metric이 파일에 없으면(missing) exit 1 — 없는 게이트가 조용히 통과하지 않도록.

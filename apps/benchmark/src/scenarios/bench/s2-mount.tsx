@@ -2,7 +2,7 @@
 import { useContext, useMemo, type ComponentType } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useStyles } from 'stylo-native';
-import type { BenchRoot, BenchScenario, Impl } from '../../bench/harness';
+import type { BenchRoot, BenchScenario, Impl } from 'bench-harness';
 import { light } from '../../theme';
 import { ThemeObjCtx, makeStyles, sheetA, sheetD } from './sheets';
 

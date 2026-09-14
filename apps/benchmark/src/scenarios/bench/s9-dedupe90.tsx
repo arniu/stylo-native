@@ -5,7 +5,7 @@
 import { Text, View } from 'react-native';
 import { ThemeProvider, createStyleSheet, defineThemes, useStyles, type ThemeHandle, type ThemeStore } from 'stylo-native';
 import { __resetForTests, __setDedupe } from 'stylo-native/core';
-import type { BenchRoot, BenchScenario, Impl } from '../../bench/harness';
+import type { BenchRoot, BenchScenario, Impl } from 'bench-harness';
 import { dark, light, type AppTheme } from '../../theme';
 import { Sentinel, resetSentinel, sentinelLog } from './sheets';
 

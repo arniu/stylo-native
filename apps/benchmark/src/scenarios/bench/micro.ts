@@ -1,7 +1,7 @@
 // microbench(H7 hidden class 공유, H10 handle 비교, H11 holey 배열, H12 instanceof). ns/op, 1e6 iterations. Hermes는 JIT/DCE가 없어 loop이 그대로 실행된다.
 import { createStyleSheet } from 'stylo-native';
 import { resolveStyles } from 'stylo-native/core';
-import type { BenchScenario, Impl } from '../../bench/harness';
+import type { BenchScenario, Impl } from 'bench-harness';
 import { handles } from '../../theme';
 import { makeStyles } from './sheets';
 

@@ -4,8 +4,7 @@ import { useContext, useMemo, type ComponentType } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { ThemeProvider, createStyleSheet, createTheme, releaseTheme, useStyles, type ThemeHandle } from 'stylo-native';
 import { __setDedupe, prewarm } from 'stylo-native/core';
-import type { BenchRoot, BenchScenario, Impl } from '../../bench/harness';
-import { median, sum } from '../../bench/stats';
+import { median, sum, type BenchRoot, type BenchScenario, type Impl } from 'bench-harness';
 import { dark, handles, light, type AppTheme } from '../../theme';
 import { Sentinel, ThemeObjCtx, makeStyles, resetSentinel, sentinelLog } from './sheets';
 
