@@ -5,12 +5,14 @@
     {
       "step": 0,
       "name": "device-precheck",
-      "status": "pending",
+      "status": "blocked",
       "read_docs": [
         "docs/PRD.md",
         "docs/adr/ADR-013.md",
         "apps/benchmark/results/README.md"
-      ]
+      ],
+      "started_at": "2026-09-14T22:40:19+0900",
+      "blocked_reason": "iPhone offline — 기기를 연결·신뢰한 뒤 이 phase를 재실행. 확인 결과: '하태경의 iPhone'(iPhone 12 mini, iOS 26.6.1)은 devicectl에서 paired·developerModeStatus enabled이지만 transportType이 localNetwork(Wi-Fi)뿐이고 USB(system_profiler SPUSBDataType)에 없음. 첫 xctrace 조회에서만 '== Devices =='에 잠깐 보였다가 이후 1분 이상 '== Devices Offline =='로 유지(devicectl tunnelState disconnected)되어 AC 실패. release 빌드 설치·벤치 실행에는 안정 연결이 필요하므로 USB로 연결(신뢰 프롬프트 수락)한 뒤 재실행 권장."
     },
     {
       "step": 1,
@@ -61,5 +63,6 @@
         "packages/stylo-native/CHANGELOG.md"
       ]
     }
-  ]
+  ],
+  "created_at": "2026-09-14T22:40:19+0900"
 }
