@@ -23,7 +23,10 @@
       ],
       "started_at": "2026-09-14T16:24:25+0900",
       "summary": "산출물: apps/benchmark/src/scenarios/bench/s9-dedupe90.tsx(신규, `export const S9: BenchScenario`), bench/index.ts(S9 등록, 맨 뒤), results/README.md(측정 정의 S9 한 줄), results/ios-simulator-release-20260914.json(S9 병합: impls d-on/d-off × 10 rounds, check 전부 true, compare tag H4/90·H4/90 first), summary.md 재생성. 인터페이스: id 'S9', unit ms, primary 'second', metrics {first: step1(→dark cold), second: step3(→dark warm)}, steps[20], warmup 2·rounds 10, alloc은 하네스 델타. sheet: makeStyles90(t) 20키 = themed 2(card·text, t.colors.*) + static 18(shadowOffset 중첩 객체, transform/fontVariant 배열 포함), N=1000·K=50. 설계 결정: run마다 __setDedupe(on|off) → __resetForTests() → run 전용 defineThemes({light,dark},'light') → createStyleSheet×K, Root는 <ThemeProvider store={runStore}>, 전환은 runStore.set()을 ctx.step()과 같은 동기 tick에 호출해 setHost와 한 commit으로 batch(t0→commit에 포함). 제약: S9는 레지스트리 맨 뒤 고정 — __resetForTests()가 G.definitions·store를 비워 이후 시나리오의 module-scope def가 releaseTheme 슬롯 정리에서 빠진다(S7 retention 왜곡). S9→S5 순서 스크래치 실행(--out)으로 S5 check 전부 true 확인. 판정: ios-simulator-release regime에서 collect.mjs compare 규칙상 H4/90·H4/90 first 모두 'within noise'(수치 주장 없음, 실기기 재판정은 4-device). 수집 메모: --device는 이름 대신 UDID(A9B7DBC5-…, iPhone 17 Pro iOS 26.5) 사용; 세션 첫 시나리오는 env.compilerOn이 null(START가 marker effect 전에 emit) — 파일 compiler 태그 on·빌드 로그 'React Compiler enabled'로 확인. 라이브러리 소스 변경 없음.",
-      "capture_candidate": "expo run:ios --device \"<simulator name>\"은 이름이 같으면 미설치 runtime의 unavailable 기기(예: iOS 18.5 iPhone 17 Pro)를 먼저 잡아 'Unable to boot device because we cannot determine the runtime bundle'로 실패한다(예상: 이름이 available 기기를 고름). 해결: xcrun simctl list devices available에서 UDID를 얻어 --device <UDID>로 지정한다."
+      "capture_candidate": "expo run:ios --device \"<simulator name>\"은 이름이 같으면 미설치 runtime의 unavailable 기기(예: iOS 18.5 iPhone 17 Pro)를 먼저 잡아 'Unable to boot device because we cannot determine the runtime bundle'로 실패한다(예상: 이름이 available 기기를 고름). 해결: xcrun simctl list devices available에서 UDID를 얻어 --device <UDID>로 지정한다.",
+      "completed_at": "2026-09-14T16:47:48+0900",
+      "attempts": 1,
+      "num_turns": 8
     },
     {
       "step": 1,
