@@ -16,6 +16,7 @@ packages/stylo-native/      라이브러리(pure JS, react-native-builder-bob: C
 packages/bench-harness/     private 벤치 하네스(빌드 없음, Metro가 TS 소스를 직접 읽음; peer react/react-native). src/ = BenchHost·runScenario·env·report·stats·types, scripts/ = collect.mjs(serve|ingest|summary, --dir·--lib)·check-gates.mjs
 apps/benchmark/             Expo SDK 57 앱(Hermes, New Architecture). smoke 화면 + 벤치 시나리오 등록 지점(src/scenarios/), 결과(results/), 앱 전용 스크립트(scripts/ h13-tsc·gen-s8)
 apps/bench-nativewind/      NativeWind 전용 벤치 앱(Expo SDK 57, NativeWind v4 babel/metro 변환). S2/S3/S4/S5를 impl a(StyleSheet.create)·nativewind로만 측정, 결과(results/, --lib nativewind 태그)는 이 앱의 a 대비 상대 비교만
+apps/bench-unistyles/       Unistyles 3 전용 벤치 앱(Expo SDK 57, Nitro + 필수 babel plugin root src/). S2/S3/S4/S5를 impl a(baseline/, plugin root 밖의 StyleSheet.create)·unistyles(src/scenarios/)로만 측정, 결과(results/, --lib unistyles 태그)는 이 앱의 a 대비 상대 비교만
 fixtures/jest-rn/           packed tarball 검증(@react-native/jest-preset, RN 최신) — npm으로 별도 설치
 fixtures/jest-expo/         packed tarball 검증(jest-expo) — npm으로 별도 설치
 docs/PRD.md                 제품 요구사항(§7 데이터 모델·§7.4 용어집이 도메인 용어의 단일 소스)
