@@ -13,7 +13,10 @@
       ],
       "started_at": "2026-09-14T22:47:46+0900",
       "summary": "iPhone 실기기 precheck 통과 — 코드·문서 변경 없음. 기기: '하태경의 iPhone'(iPhone 12 mini, iPhone13,1), iOS 26.6.1, identifier 00008101-00040D181A80001E. devicectl: pairingState paired, developerModeStatus enabled, tunnelState connected; xctrace '== Devices ==' 절에 1분간 안정적으로 유지됨. 제약: transportType이 localNetwork(Wi-Fi)뿐이고 USB(system_profiler SPUSBDataType)에는 없음 — 다음 step(release 빌드 설치·벤치 실행)은 이 Wi-Fi 연결에 의존하므로 시작 전에 같은 AC 커맨드로 기기가 '== Devices Offline =='으로 떨어지지 않았는지 재확인하고, 설치 실패 시 USB 연결(신뢰 프롬프트 수락)로 전환할 것. regime은 ios-device-release뿐(ADR-013), 시뮬레이터 대체 금지.",
-      "capture_candidate": "Wi-Fi 페어링 iPhone은 `xcrun devicectl list devices`에서 paired·developerModeStatus enabled여도 `xcrun xctrace list devices`의 '== Devices Offline =='에 놓일 수 있다 — xctrace의 Devices/Offline 구분은 페어링이 아니라 CoreDevice connectionProperties.tunnelState(connected/disconnected)를 따르므로, '준비됨'과 '페어링만 됨'을 가르려면 pairingState가 아니라 tunnelState·transportType(localNetwork vs USB)을 봐야 하고, Wi-Fi(localNetwork) 전용이면 잠시 뒤 다시 조회해 안정성을 확인해야 한다."
+      "capture_candidate": "Wi-Fi 페어링 iPhone은 `xcrun devicectl list devices`에서 paired·developerModeStatus enabled여도 `xcrun xctrace list devices`의 '== Devices Offline =='에 놓일 수 있다 — xctrace의 Devices/Offline 구분은 페어링이 아니라 CoreDevice connectionProperties.tunnelState(connected/disconnected)를 따르므로, '준비됨'과 '페어링만 됨'을 가르려면 pairingState가 아니라 tunnelState·transportType(localNetwork vs USB)을 봐야 하고, Wi-Fi(localNetwork) 전용이면 잠시 뒤 다시 조회해 안정성을 확인해야 한다.",
+      "completed_at": "2026-09-14T22:50:55+0900",
+      "attempts": 1,
+      "num_turns": 10
     },
     {
       "step": 1,
