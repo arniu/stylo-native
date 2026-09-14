@@ -4,6 +4,8 @@
 
 파일명: `<platform>-<deviceKind>-<regime>[-compiler-off]-<yyyymmdd>.json` (예: `ios-simulator-release-20260914.json`, `ios-device-release-20260914.json`, `android-emulator-release-20260914.json`, `ios-simulator-dev-20260914.json`). 같은 이름이면 시나리오 단위로 덮어쓴다(`receivedAt`).
 
+`h13-tsc-<yyyymmdd>.json`은 `scripts/h13-tsc.mjs`의 산출(tsc 타입체크 시간·instantiations 비교)로 아래와 다른 별도 스키마이며, `summary` 집계에서 제외된다.
+
 ```jsonc
 {
   "schemaVersion": 1,

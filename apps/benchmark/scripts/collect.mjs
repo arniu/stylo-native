@@ -202,6 +202,7 @@ export function writeSummary() {
   md += `생성: ${new Date().toISOString()}. 판정 규칙: Δ = median(target) − median(baseline); 라운드별 쌍 차이 부호가 Δ와 같은 라운드가 ≥ ceil(0.9·n)이고 |Δ| > max(p95−median)이면 "outside noise", 아니면 "within noise". 낮을수록 좋다.\n\n`;
   for (const f of files) {
     const d = JSON.parse(readFileSync(join(RESULTS, f), 'utf8'));
+    if (!d.scenarios || typeof d.scenarios !== 'object') continue; // 벤치 스키마가 아닌 JSON(tsc 타입체크 측정 산출 등)은 집계하지 않는다
     md += `## ${docLabel(d)} (\`${f}\`)\n\n` + envTable(d) + '\n';
     for (const id of Object.keys(d.scenarios)) md += scenarioMd(d.scenarios[id]);
   }
