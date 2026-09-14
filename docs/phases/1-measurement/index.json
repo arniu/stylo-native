@@ -31,7 +31,7 @@
     {
       "step": 1,
       "name": "h6-dev-regime",
-      "status": "pending",
+      "status": "completed",
       "read_docs": [
         "docs/PRD.md",
         "docs/ARCHITECTURE.md",
@@ -42,7 +42,10 @@
         "docs/conventions/expo.md",
         "docs/conventions/react.md",
         "docs/conventions/typescript.md"
-      ]
+      ],
+      "started_at": "2026-09-14T17:11:14+0900",
+      "summary": "산출물: results/ios-simulator-dev-20260914.json(신규, regime dev, S2/S3/S4/S5, env.dev true, compiler on, 모든 impl check true), summary.md 재생성(ios-simulator-dev 섹션 추가), results/README.md에 'dev regime (ios-simulator-dev)' 절(정의: Metro dev 번들·dev Proxy·freeze·HMR stash·비최적화 Hermes, release 비교 금지, 용도 H6)과 판정 한 줄 `H6(ios-simulator-dev): S3 d vs b = within noise, S5 second d vs b = within noise`(summary.md verdict 그대로, 수치 없음), 실행 절에 dev regime 커맨드 힌트 1줄. 라이브러리·시나리오 코드 변경 없음. 수집 방식: collect.mjs serve --regime dev --exit-on-done + EXPO_PUBLIC_BENCH_ONLY=S2,S3,S4,S5 expo run:ios(Debug)로 HTTP 수집(ingest 대체 불필요, --device는 UDID). 제약/메모: dev regime S2~S5 수집은 러너 시도당 제한(1800초)보다 오래 걸려 워커 2회가 하네스 한계(600초 백그라운드 대기 종료, 1800초 타임아웃→러너 예외 종료)로 끊김; AC 실행·원장 기록·커밋은 attempt 2 산출물을 그대로 써서 오케스트레이터 세션이 수동 마무리. 세션 첫 시나리오(S2)의 env.compilerOn은 null(START marker 순서, step 0 메모와 동일), S3~S5는 true.",
+      "capture_candidate": "headless `claude -p` 워커가 백그라운드 작업(expo run:ios &, collect serve &)이 남은 채 턴을 끝내면 세션이 완료를 기다리지 않고 600초 뒤 종료된다(예상: 백그라운드 완료까지 대기 / 실제: 'Background tasks still running after 600s; terminating'). 해결: 같은 턴 안에서 동기 폴링 루프(sleep + kill -0/결과 파일 검사)로 기다리거나 CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0을 설정한다."
     },
     {
       "step": 2,

@@ -49,6 +49,11 @@
 
 warm-up 2 라운드 + 측정 10 라운드(S8은 0+3, S7은 0+1). 각 라운드에서 impl 순서를 회전(A/B/A/B interleave). run 사이 unmount 후 150ms 대기(강제 GC 불가). median·p95(선형 보간)·노이즈 판정은 `collect.mjs`가 계산(`summary.md` 상단에 규칙).
 
+## dev regime (`ios-simulator-dev`)
+
+- `ios-simulator-dev` = Metro dev 번들(`__DEV__` true), dev Proxy·sheet freeze·HMR stash·dev 검사 포함, Hermes 비최적화 바이트코드. release 파일(`ios-simulator-release-*`)과 수치 비교 금지. 용도는 "dev에서 벤치마크하지 말 것"의 근거와 dev/release 차이가 dev Proxy·freeze로 설명되는지 확인(H6)이며, 판정은 dev regime 안에서의 d vs b compare 결과만 기록한다(S2/S3/S4/S5, `expo run:ios` Debug 구성).
+- `H6(ios-simulator-dev): S3 d vs b = within noise(노이즈 이내), S5 second d vs b = within noise(노이즈 이내)`.
+
 ## 실행
 
 ```
@@ -57,5 +62,6 @@ node scripts/collect.mjs serve --platform ios --device-kind simulator --regime r
 # 앱(번들 시점 환경변수)
 EXPO_PUBLIC_BENCH_AUTORUN=1 EXPO_PUBLIC_BENCH_HOST=<ip>:8765 EXPO_PUBLIC_BENCH_COMMIT=$(git rev-parse --short HEAD) npx expo run:ios --configuration Release
 # 부분 실행(예: compiler off S4): EXPO_PUBLIC_BENCH_ONLY=S4
+# dev regime(H6): serve --regime dev + EXPO_PUBLIC_BENCH_ONLY=S2,S3,S4,S5 npx expo run:ios (Debug 기본 구성 = Metro dev 번들)
 # 로그에서 수집(dev/Metro, logcat, os_log): node scripts/collect.mjs ingest --file log.txt --platform … --device-kind … --regime …
 ```
