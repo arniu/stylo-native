@@ -1,5 +1,6 @@
 // H13: sheet 500 × theme 3 규모 합성 프로젝트에서 tsc --extendedDiagnostics(check time·instantiations)를 StyleSheet.create 버전과 비교.
-//   node scripts/h13-tsc.mjs [runs=3]  → 각 버전 runs회 실행, 결과 JSON을 stdout에 출력
+//   node scripts/h13-tsc.mjs [runs=3] [--max-ratio <n>]  → 각 버전 runs회 실행, 결과 JSON을 stdout에 출력
+//   --max-ratio: ratio = median(d.checkTime) / median(a.checkTime)를 JSON에 더하고, n을 넘으면 stderr에 사유를 쓰고 exit 1
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -7,7 +8,15 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const OUT = process.env.H13_DIR ?? join(ROOT, 'apps/benchmark/.h13');
-const RUNS = Number(process.argv[2] ?? 3);
+const argv = process.argv.slice(2);
+const maxIdx = argv.indexOf('--max-ratio');
+const MAX_RATIO = maxIdx === -1 ? undefined : Number(argv[maxIdx + 1]);
+if (maxIdx !== -1 && !(MAX_RATIO > 0)) {
+  console.error('h13-tsc: --max-ratio needs a positive number');
+  process.exit(2);
+}
+const positional = maxIdx === -1 ? argv : argv.filter((_, i) => i !== maxIdx && i !== maxIdx + 1);
+const RUNS = Number(positional[0] ?? 3);
 const SHEETS = 500;
 const KEYS = 10;
 const TSC = join(ROOT, 'node_modules/.bin/tsc');
@@ -62,10 +71,24 @@ function run(dir) {
   const pick = (name) => Number((out.match(new RegExp(name + ':\\s+([\\d.]+)')) ?? [])[1]);
   return { checkTime: pick('Check time'), totalTime: pick('Total time'), instantiations: pick('Instantiations'), types: pick('Types'), memoryK: pick('Memory used') };
 }
+function median(xs) {
+  const s = [...xs].sort((x, y) => x - y);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
 const result = {};
 for (const kind of ['a', 'd']) {
   const dir = gen(kind);
   result[kind] = [];
   for (let r = 0; r < RUNS; r++) result[kind].push(run(dir));
 }
-console.log(JSON.stringify({ sheets: SHEETS, keys: KEYS, themes: 3, runs: RUNS, tsc: execFileSync(TSC, ['-v'], { encoding: 'utf8' }).trim(), result }, null, 1));
+const out = { sheets: SHEETS, keys: KEYS, themes: 3, runs: RUNS, tsc: execFileSync(TSC, ['-v'], { encoding: 'utf8' }).trim(), result };
+if (MAX_RATIO !== undefined) {
+  out.ratio = Number((median(result.d.map((r) => r.checkTime)) / median(result.a.map((r) => r.checkTime))).toFixed(3));
+  out.maxRatio = MAX_RATIO;
+}
+console.log(JSON.stringify(out, null, 1));
+if (MAX_RATIO !== undefined && out.ratio > MAX_RATIO) {
+  console.error(`h13-tsc: check time ratio ${out.ratio} exceeds --max-ratio ${MAX_RATIO}`);
+  process.exit(1);
+}

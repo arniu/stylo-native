@@ -13,7 +13,7 @@ const dev: typeof import('./dev') = __DEV__ ? require('./dev') : (null as never)
 export function createStyleSheet<S extends SheetInput>(sheet: S & SheetInput): Resolve<S>;
 /** themed. 제약은 FactorySheetInput(`S extends SheetInput`으로는 오타 리터럴이 제약으로 후퇴해 검출되지 않는다. type-only 조정, 근거는 types.ts 주석) */
 export function createStyleSheet<S extends FactorySheetInput>(
-  factory: (t: StyloTheme) => S & ValidSheet<S>,
+  factory: (t: StyloTheme) => ValidSheet<S>,
 ): ThemedSheet<Resolve<S>>;
 export function createStyleSheet(arg: object | ((t: StyloTheme) => object)): unknown {
   if (typeof arg === 'function') {

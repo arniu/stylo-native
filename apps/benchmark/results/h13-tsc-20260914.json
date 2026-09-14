@@ -7,77 +7,79 @@
  "result": {
   "a": [
    {
-    "checkTime": 2.03,
-    "totalTime": 2.5,
+    "checkTime": 2.25,
+    "totalTime": 2.63,
     "instantiations": 157949,
     "types": 74591,
-    "memoryK": 208235
+    "memoryK": 208855
    },
    {
-    "checkTime": 1.97,
-    "totalTime": 2.31,
+    "checkTime": 1.94,
+    "totalTime": 2.26,
     "instantiations": 157949,
     "types": 74591,
-    "memoryK": 208570
+    "memoryK": 208250
    },
    {
-    "checkTime": 1.92,
-    "totalTime": 2.23,
+    "checkTime": 1.95,
+    "totalTime": 2.27,
     "instantiations": 157949,
     "types": 74591,
-    "memoryK": 208771
+    "memoryK": 208476
    },
    {
-    "checkTime": 1.9,
-    "totalTime": 2.21,
+    "checkTime": 2.1,
+    "totalTime": 2.4,
     "instantiations": 157949,
     "types": 74591,
-    "memoryK": 208760
+    "memoryK": 208642
    },
    {
-    "checkTime": 1.92,
-    "totalTime": 2.24,
+    "checkTime": 2.21,
+    "totalTime": 2.59,
     "instantiations": 157949,
     "types": 74591,
-    "memoryK": 208791
+    "memoryK": 208728
    }
   ],
   "d": [
    {
-    "checkTime": 4.57,
-    "totalTime": 5.01,
-    "instantiations": 897659,
-    "types": 88913,
-    "memoryK": 246497
+    "checkTime": 2.22,
+    "totalTime": 2.62,
+    "instantiations": 521773,
+    "types": 87708,
+    "memoryK": 256230
    },
    {
-    "checkTime": 4.52,
-    "totalTime": 4.89,
-    "instantiations": 897659,
-    "types": 88913,
-    "memoryK": 248471
+    "checkTime": 2.21,
+    "totalTime": 2.56,
+    "instantiations": 521773,
+    "types": 87708,
+    "memoryK": 258117
    },
    {
-    "checkTime": 4.58,
-    "totalTime": 4.96,
-    "instantiations": 897659,
-    "types": 88913,
-    "memoryK": 247745
+    "checkTime": 2.23,
+    "totalTime": 2.59,
+    "instantiations": 521773,
+    "types": 87708,
+    "memoryK": 256253
    },
    {
-    "checkTime": 4.46,
-    "totalTime": 4.82,
-    "instantiations": 897659,
-    "types": 88913,
-    "memoryK": 245658
+    "checkTime": 2.2,
+    "totalTime": 2.69,
+    "instantiations": 521773,
+    "types": 87708,
+    "memoryK": 255710
    },
    {
-    "checkTime": 4.74,
-    "totalTime": 5.12,
-    "instantiations": 897659,
-    "types": 88913,
-    "memoryK": 247204
+    "checkTime": 2.22,
+    "totalTime": 2.57,
+    "instantiations": 521773,
+    "types": 87708,
+    "memoryK": 256868
    }
   ]
- }
+ },
+ "ratio": 1.057,
+ "maxRatio": 1.5
 }

@@ -23,7 +23,7 @@ void literal;
 // @ts-expect-error paddin은 ViewStyle/TextStyle/ImageStyle 키가 아니다
 createStyleSheet({ a: { paddin: 1 } });
 
-// ---- factory: S & ValidSheet<S> → 오타 검출 ----
+// ---- factory: ValidSheet<S> → 오타 검출 ----
 // @ts-expect-error paddin은 never로 매핑된다
 createStyleSheet((t) => ({ a: { paddin: t.space.md } }));
 const themed = createStyleSheet((t) => ({

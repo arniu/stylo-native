@@ -38,6 +38,11 @@ export type SheetInput = Record<string, Style | VariantDecl<any> | ((...a: any[]
  */
 export type FactorySheetInput = Record<string, Style | VariantDecl<any> | ((...a: any[]) => Style) | Record<string, unknown>>;
 type ValidStyle<T> = { [P in keyof T]: P extends StyleKeys ? T[P] : never };
+/**
+ * factory overload의 반환 타입. 단독으로 쓴다(`S & ValidSheet<S>` 교집합 아님) — S는 homomorphic mapped type의 역추론으로 얻는다.
+ * 교집합으로 두면 반환 리터럴의 contextual typing·추론이 두 구성원을 모두 거쳐 sheet 수에 비례해 check time이 커진다(합성 프로젝트 tsc 측정).
+ * `ValidStyle`을 `keyof T extends StyleKeys` 한 줄로 바꾸는 것은 instantiation 수는 줄여도 check time은 늘린다(같은 측정).
+ */
 export type ValidSheet<S> = {
   [K in keyof S]: S[K] extends VariantDecl<any> | ((...a: any[]) => any) ? S[K] : ValidStyle<S[K]>;
 };
