@@ -7,7 +7,7 @@
 
 ```
 packages/stylo-native/      라이브러리(pure JS, react-native-builder-bob: CJS + ESM + .d.ts)
-  src/core/                 React 없는 core(레지스트리·ThemedSheet·build/fill/dedupe·dev Proxy·HMR·타입). dev 메시지는 W1~W26(카탈로그 규칙은 ADR-008)
+  src/core/                 React 없는 core(레지스트리·ThemedSheet·build/fill·dev Proxy·HMR·타입). dev 메시지는 W1~W26(카탈로그 규칙은 ADR-008)
   src/react/                adapter(ThemeProvider bridge, useStyles, useTheme, ThemeContext)
   src/index.ts              main entry `stylo-native` = core 재export(resolveStyles·__resetForTests·prewarm 제외) + adapter
   src/core/index.ts         `stylo-native/core` entry(React import 없음; react-native의 StyleSheet만 src/core/rn.ts 한 모듈에 격리)

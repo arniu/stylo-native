@@ -1,6 +1,6 @@
 {
   "name": "stylo-native",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "StyleSheet-parity themed styles and declared variants for React Native (pure JS)",
   "keywords": [
     "react-native",
