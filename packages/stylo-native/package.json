@@ -24,6 +24,7 @@
   "files": [
     "src",
     "lib",
+    "README.ko.md",
     "!**/__tests__",
     "!**/__typetests__",
     "!**/__fixtures__",
