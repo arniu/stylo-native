@@ -1,4 +1,4 @@
-/** V11: Symbol.for 슬롯을 통해 두 번째 패키지 copy가 ThemedDef/ThemeHandle 클래스·store·카운터를 채택한다. */
+/** 패키지 중복 설치: Symbol.for 슬롯을 통해 두 번째 패키지 copy가 ThemedDef/ThemeHandle 클래스·store·카운터를 채택한다. */
 import { light, dark } from './theme';
 type Core = typeof import('../core/index');
 type Main = typeof import('../index');

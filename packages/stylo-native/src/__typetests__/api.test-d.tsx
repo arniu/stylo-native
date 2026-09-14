@@ -1,4 +1,4 @@
-// tsc 전용 타입 테스트(jest는 실행하지 않음). 기대 에러는 @ts-expect-error로 고정한다(V9·V10·V13·V16·V17).
+// tsc 전용 타입 테스트(jest는 실행하지 않음). 기대 에러는 @ts-expect-error로 고정한다.
 import * as React from 'react';
 import { Pressable, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
@@ -16,14 +16,14 @@ import { light, dark } from '../__tests__/theme';
 
 const { handles, store } = defineThemes({ light, dark }, 'light');
 
-// ---- static: S & SheetInput → fresh 리터럴 오타 검출(V9) ----
+// ---- static: S & SheetInput → fresh 리터럴 오타 검출 ----
 const st = createStyleSheet({ row: { flexDirection: 'row' }, gap: { width: 8 } });
 const literal: 'row' = st.row.flexDirection; // 리터럴 유지
 void literal;
 // @ts-expect-error paddin은 ViewStyle/TextStyle/ImageStyle 키가 아니다
 createStyleSheet({ a: { paddin: 1 } });
 
-// ---- factory: S & ValidSheet<S> → 오타 검출(V9) ----
+// ---- factory: S & ValidSheet<S> → 오타 검출 ----
 // @ts-expect-error paddin은 never로 매핑된다
 createStyleSheet((t) => ({ a: { paddin: t.space.md } }));
 const themed = createStyleSheet((t) => ({
@@ -52,7 +52,7 @@ function Comp({ tone, disabled, cond }: { tone?: 'primary' | 'ghost'; disabled?:
   const s = useStyles(themed);
   const a: 'row' = s.row.flexDirection; // 리터럴 유지
   void a;
-  // variant 인자 추론(V9/V10/V13)
+  // variant 인자 추론
   s.button();
   s.button({ tone, disabled });
   s.button({ tone: 'ghost' });
@@ -64,17 +64,17 @@ function Comp({ tone, disabled, cond }: { tone?: 'primary' | 'ghost'; disabled?:
   s.button({ size: 'sm' });
   // @ts-expect-error defaults의 미선언 값
   variants({ axes: { tone: { a: {} } }, defaults: { tone: 'b' } });
-  const v: StyleProp<ViewStyle> = s.button({ tone }); // V10: Style union → StyleProp<ViewStyle>
+  const v: StyleProp<ViewStyle> = s.button({ tone }); // Style union → StyleProp<ViewStyle>
   void v;
   const sw = s.swatch('red');
   void sw;
-  // Pressable(V17): pressed 축 선언 = opt-in, 없으면 TS2322
+  // Pressable: pressed 축 선언 = opt-in, 없으면 TS2322
   const ok = <Pressable style={s.press} />;
   // @ts-expect-error pressed 축이 없는 variant는 Pressable 콜백 타입에 맞지 않는다
   const bad = <Pressable style={s.button} />;
   void ok;
   void bad;
-  // spread → static overload로 강등 → 키 없음(V13)
+  // spread → static overload로 강등 → 키 없음
   const s2 = useStyles({ ...themed });
   // @ts-expect-error spread된 def에는 card가 없다
   s2.card;
@@ -98,7 +98,7 @@ createTheme({ ...handles.light.theme, colors: { ...handles.light.theme.colors, a
 // @ts-expect-error partial 불가
 createTheme({ colors: light.colors });
 
-// ---- ThemeProviderProps 판별 유니언(V16) ----
+// ---- ThemeProviderProps 판별 유니언 ----
 const p1 = <ThemeProvider store={store}>x</ThemeProvider>;
 const p2 = <ThemeProvider theme={handles.dark}>x</ThemeProvider>;
 const p3 = <ThemeProvider>x</ThemeProvider>;

@@ -1,4 +1,4 @@
-/** V7: React Compiler 1.0.0이 `const s = useStyles(def)` 샘플에서 s.card · cond && s.row · variant 호출을 deps로 갖는지. */
+/** React Compiler 1.0.0이 `const s = useStyles(def)` 샘플에서 s.card · cond && s.row · variant 호출을 deps로 갖는지. */
 import { transformSync } from '@babel/core';
 
 const SAMPLE = `
@@ -26,7 +26,7 @@ function compile(src: string): string {
   return out!.code!;
 }
 
-describe('React Compiler snapshot (V7)', () => {
+describe('React Compiler snapshot', () => {
   test('useStyles 결과 s는 reactive: s.card, cond && s.row, s.button(args)가 memo deps에 들어간다', () => {
     const code = compile(SAMPLE);
     expect(code).toContain('_c(');

@@ -1,4 +1,4 @@
-// Phase 3 §3.1 hot path: InstanceOf 1 + useContext 1 + IC'd GetById 4 + uint32 GetByVal 1 + === 3 + 할당 0.
+// hot path 연산 예산: InstanceOf 1 + useContext 1 + IC'd GetById 4 + uint32 GetByVal 1 + === 3 + 할당 0(Proxy·getter·Map·Symbol 키·computed string 없음).
 import { useContext } from 'react';
 import { G } from '../core/global';
 import type { ThemedSheet } from '../core/global';

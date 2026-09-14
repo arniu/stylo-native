@@ -22,7 +22,7 @@ export type {
 import { hasModuleHot } from './env';
 import { G } from './global';
 import { VERSION } from './version';
-/** prototype 검증용(V4·W18 확인). 공개 API 아님. @internal */
+/** 진단용(버전·registry 버전·module.hot 감지·live definition 수). 공개 API 아님. @internal */
 export function __devInfo(): { version: string; registryVersion: string; hasModuleHot: boolean; liveDefinitions: number } {
   return {
     version: VERSION,

@@ -1,5 +1,5 @@
 /**
- * react-native-web 경로(V1·V8·V12): 모든 resolved sheet와 variant entry가 RNW StyleSheet.create를 거쳐
+ * react-native-web 경로: 모든 resolved sheet와 variant entry가 RNW StyleSheet.create를 거쳐
  * atomic CSS로 등록되고, SSR(renderToString)에서 getStyleElement()에 themed/variant 클래스가 존재한다.
  * SSR 제약: 서버에서는 <ThemeProvider theme={handle}>(request-scoped)만 쓰고 store.set을 호출하지 않는다.
  */
@@ -26,7 +26,7 @@ describe('react-native-web', () => {
     expect(cssText()).toMatch(/padding-left:17px/);
   });
 
-  test('themed sheet + variant entry가 theme별 atomic CSS로 등록되고 SSR HTML에 클래스가 붙는다(V8)', () => {
+  test('themed sheet + variant entry가 theme별 atomic CSS로 등록되고 SSR HTML에 클래스가 붙는다', () => {
     const { handles } = defineThemes({ light, dark }, 'light');
     const styles = createStyleSheet((t) => ({
       card: { backgroundColor: t.colors.bg, paddingTop: 13 },
@@ -65,10 +65,10 @@ describe('react-native-web', () => {
     expect(css).toMatch(/border-(top-left-)?radius:7px/); // variant entry(RNW는 shorthand를 longhand로 전개)
     expect(css).toMatch(/opacity:0\.41/); // dark + disabled entry
     expect(htmlDark).toMatch(/class="[^"]+"/);
-    // identity 규율: 같은 (def, theme, index) → 같은 객체, 등록된 객체 재전달 무해(V1)
+    // identity 규율: 같은 (def, theme, index) → 같은 객체, 등록된 객체 재전달 무해
     const sD = resolveStyles(styles, handles.dark);
     expect(sD.button({ tone: 'ghost', disabled: true })).toBe(sD.button({ disabled: true, tone: 'ghost' }));
-    expect(Object.isFrozen(sD)).toBe(true); // V12: frozen 컨테이너가 createDOMProps를 통과했다
+    expect(Object.isFrozen(sD)).toBe(true); // frozen 컨테이너가 createDOMProps를 통과했다
     expect(Object.isFrozen(sD.card)).toBe(true);
   });
 

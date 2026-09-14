@@ -1,11 +1,11 @@
-// Phase 3 §4.1 구조적 dedupe: 깊이 ≤ 2, 함수 제외.
-// Phase 6 H4 측정용 최소 스위치(cold path 전용: buildSheet·fillEntry의 canonical 비교만 건너뛴다. hot path 불변).
+// 구조적 dedupe: 깊이 ≤ 2, 함수 제외.
+// 벤치 측정용 최소 스위치(dedupe on/off 비교. cold path 전용: buildSheet·fillEntry의 canonical 비교만 건너뛴다. hot path 불변).
 let dedupeEnabled = true;
 /** @internal */
 export function isDedupeEnabled(): boolean {
   return dedupeEnabled;
 }
-/** 벤치마크 전용(H4 dedupe on/off). 공개 API 아님. @internal */
+/** 벤치마크 전용(dedupe on/off 비교). 공개 API 아님. @internal */
 export function __setDedupe(on: boolean): void {
   dedupeEnabled = on;
 }

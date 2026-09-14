@@ -1,4 +1,4 @@
-/** Phase 4 §7.5 dev 메시지 24개 + Phase 6 W25: 트리거 조건과 1회성. 전부 non-throwing(throw는 W10·W11·W12·W21·W23·W24·W25만). */
+/** dev 메시지 W1~W25: 트리거 조건과 1회성. 전부 non-throwing(throw는 W10·W11·W12·W21·W23·W24·W25만). */
 import React from 'react';
 import { View } from 'react-native';
 import { render, act } from '@testing-library/react-native';

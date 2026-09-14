@@ -1,4 +1,4 @@
-// 벤치 앱 theme. augmentation은 앱에서 1회(Phase 4 §9 결정 2: module augmentation).
+// 벤치 앱 theme. StyloTheme module augmentation은 앱에서 1회.
 import { defineThemes } from 'stylo-native';
 
 export interface AppTheme {

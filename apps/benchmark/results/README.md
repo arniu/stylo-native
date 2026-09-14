@@ -1,4 +1,4 @@
-# Phase 6 결과 파일 스키마 (`apps/benchmark/results/*.json`)
+# 벤치 결과 파일 스키마 (`apps/benchmark/results/*.json`)
 
 이 JSON은 이후 회귀 테스트의 baseline이다. 수집: `scripts/collect.mjs`(serve = HTTP POST 수신, ingest = 로그 파일에서 `STYLO_BENCH` 줄 추출). 요약: `node scripts/collect.mjs summary` → `summary.md`.
 

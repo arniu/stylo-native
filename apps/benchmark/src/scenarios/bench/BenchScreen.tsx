@@ -1,4 +1,4 @@
-// Phase 6 벤치 화면: 시나리오 실행(전체/개별), 진행 상태, STYLO_BENCH 줄 노출. EXPO_PUBLIC_BENCH_AUTORUN=1이면 자동 실행, EXPO_PUBLIC_BENCH_ONLY=S4,S5로 부분 실행.
+// 벤치 화면: 시나리오 실행(전체/개별), 진행 상태, STYLO_BENCH 줄 노출. EXPO_PUBLIC_BENCH_AUTORUN=1이면 자동 실행, EXPO_PUBLIC_BENCH_ONLY=S4,S5로 부분 실행.
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { collectEnv } from '../../bench/env';

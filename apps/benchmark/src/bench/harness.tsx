@@ -1,6 +1,6 @@
-// Phase 6 하네스: BenchHost(React 트리에 시나리오 Root를 mount/step/unmount) + runScenario(interleave·회전·warm-up·측정).
+// 벤치 하네스: BenchHost(React 트리에 시나리오 Root를 mount/step/unmount) + runScenario(interleave·회전·warm-up·측정).
 // 시간: performance.now()로 setState 직전(t0) → 마지막 useLayoutEffect(commit, JS render + Fabric shadow tree commit + Yoga layout 포함)
-//       → 마지막 onLayout(layout, 레이아웃 이벤트 전달까지). release는 ReactFabric-prod라 Profiler onRender가 없다(phase6-progress.md).
+//       → 마지막 onLayout(layout, 레이아웃 이벤트 전달까지). release는 ReactFabric-prod라 Profiler onRender가 없다.
 import { createElement, useCallback, useLayoutEffect, useState, type ComponentType } from 'react';
 import { collectEnv, hermesStats, statsDelta } from './env';
 import { sleep } from './stats';

@@ -1,4 +1,4 @@
-// Phase 5 smoke 화면: static / themed / variants / theme toggle + 자체 검증(PASS/FAIL).
+// smoke 화면: static / themed / variants / theme toggle + 자체 검증(PASS/FAIL).
 // 성능 측정 없음. 결과는 화면(STYLO_SMOKE 줄)과 console.log('STYLO_SMOKE …')로 노출한다.
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, Text, View } from 'react-native';

@@ -125,7 +125,7 @@ describe('createTheme / releaseTheme', () => {
     expect(G.definitions.length).toBe(0);
   });
 
-  test('Provider + 동적 theme 전환 후 해제(Phase 4 §5.7 관용구)', async () => {
+  test('Provider + 동적 theme 전환 후 해제(동적 theme 관용구)', async () => {
     const spy = silence();
     const { handles, store } = defineThemes({ light, dark }, 'light');
     const styles = createStyleSheet((t) => ({ x: { backgroundColor: t.colors.accent } }));

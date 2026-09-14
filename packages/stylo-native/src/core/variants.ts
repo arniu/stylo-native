@@ -1,10 +1,10 @@
-// Phase 3 §2.5: mixed-radix 정수 index, entry index별 lazy, boolean axis false 합성, StyleSheet.create에는 plain 객체만.
+// variants: mixed-radix 정수 index, entry index별 lazy, boolean axis false 합성, StyleSheet.create에는 plain 객체만.
 import { createStyles } from './rn';
 import { isDedupeEnabled, shallowEq2 } from './dedupe';
 import type { Args, Axes, Style, VariantDecl, VariantFn } from './types';
 import type { VariantShape, VariantTable } from './internal';
 import type { ThemedSheet } from './global';
-// release 번들 제외: Metro가 __DEV__를 리터럴로 인라인 → 상수 접기로 require 호출이 사라져 dev 모듈이 의존성에서 빠진다(Phase 5 게이트).
+// release 번들 제외: Metro가 __DEV__를 리터럴로 인라인 → 상수 접기로 require 호출이 사라져 dev 모듈이 의존성에서 빠진다(release 번들에 `[stylo]` 문자열 0건·소스맵에 dev 모듈 없음으로 확인).
 const dev: typeof import('./dev') = __DEV__ ? require('./dev') : (null as never);
 
 /** bool 누락 브랜치용 공유 상수 */
@@ -123,7 +123,7 @@ export function fillEntry(table: VariantTable, idx: number, canonical: VariantTa
   return fresh;
 }
 
-/** sheet 값이 되는 closure. release 경로는 Phase 3 §3.2 그대로(할당 0). dev는 W15/W16 wrapper를 덧씌운다. @internal */
+/** sheet 값이 되는 closure. release 경로는 mixed-radix index 계산 + entries 조회만(할당 0, 미스 시에만 fillEntry). dev는 W15/W16 wrapper를 덧씌운다. @internal */
 export function makeVariantFn(
   table: VariantTable,
   def: ThemedSheet<unknown> | undefined,

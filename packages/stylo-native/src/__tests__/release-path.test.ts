@@ -1,4 +1,4 @@
-/** __DEV__ = false 경로: Proxy·freeze·dev 메시지가 존재하지 않는다(H6 분리 테스트). */
+/** __DEV__ = false 경로: Proxy·freeze·dev 메시지가 존재하지 않는다(dev/release 분리 테스트). */
 import { types } from 'node:util';
 import { light, dark } from './theme';
 

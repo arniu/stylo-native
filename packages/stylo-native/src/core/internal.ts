@@ -1,4 +1,4 @@
-// Phase 3 §2 내부 자료구조. 전부 @internal(공개 .d.ts에 없음).
+// 내부 자료구조. 전부 @internal(공개 .d.ts에 없음).
 import type { Style, StyloTheme, ThemeStore } from './types';
 import type { ThemedSheet, ThemeHandle } from './global';
 

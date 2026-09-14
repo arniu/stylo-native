@@ -1,4 +1,4 @@
-// Phase 4 §3.1 `.d.ts` 시그니처(핵심 타입은 Phase 3 §5와 문자 단위로 동일).
+// 공개 `.d.ts` 시그니처. 핵심 타입(variants·오타 검출·brand)은 여기서만 선언한다.
 import type { ViewStyle, TextStyle, ImageStyle } from 'react-native';
 
 /** augmentation 대상. 반드시 interface. 비어 있으면 themed factory의 theme 인자는 {} */
@@ -8,7 +8,7 @@ export type Style = ViewStyle | TextStyle | ImageStyle;
 type StyleKeys = keyof ViewStyle | keyof TextStyle | keyof ImageStyle;
 export type Axes = Record<string, Record<string, Style>>;
 
-// ---- variants (Phase 3 §5 그대로) ----
+// ---- variants ----
 type IsBoolAxis<V> = keyof V extends 'true' | 'false' ? true : false;
 export type Args<A extends Axes> = {
   readonly [K in keyof A]?: IsBoolAxis<A[K]> extends true ? boolean : keyof A[K] & string;
@@ -29,10 +29,10 @@ export type Resolve<S> = {
   readonly [K in keyof S]: S[K] extends VariantDecl<any> ? VariantFnOf<S[K]> : S[K];
 };
 
-// ---- 오타 검출 (Phase 3 §5 그대로) ----
+// ---- 오타 검출 ----
 export type SheetInput = Record<string, Style | VariantDecl<any> | ((...a: any[]) => Style)>;
 /**
- * factory overload의 제약(V9 프로브 결과). `SheetInput`만 두면 오타 리터럴이 제약을 만족하지 못해 S가 제약 자체로
+ * factory overload의 제약(타입 프로브로 확인한 결과). `SheetInput`만 두면 오타 리터럴이 제약을 만족하지 못해 S가 제약 자체로
  * 후퇴하고(ValidSheet<SheetInput> ≡ SheetInput) 오타가 검출되지 않는다. `Record<string, unknown>`을 더해 S가 항상
  * 리터럴로 추론되게 하고, 오타 검출은 `ValidSheet<S>`가, 리터럴 유지('row')는 `Style` 멤버의 contextual type이 맡는다.
  */

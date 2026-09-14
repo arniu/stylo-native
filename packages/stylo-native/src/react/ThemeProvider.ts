@@ -1,4 +1,4 @@
-// Phase 2 D17/D18/D19: root bridge = useState + useLayoutEffect 구독 + 구독 후 재확인. store 명시 prop. 중첩 no-prop은 상위 상속.
+// root bridge: useState + useLayoutEffect 구독 + 구독 후 재확인(구독 전 store.set 누락 방지). store는 명시 prop, 중첩 no-prop Provider는 상위 handle 상속.
 import { createElement, useContext, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { G } from '../core/global';

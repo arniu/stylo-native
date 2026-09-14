@@ -32,7 +32,7 @@ describe('static sheet', () => {
     expect(p).toEqual({ height: 40, opacity: 0.5 });
     expect(s.button({ tone: 'ghost' })).toBe(p);
     expect(s.button()).toEqual({ height: 40, opacity: 1 });
-    expect(Object.isFrozen(p)).toBe(true); // V1: entry 1개짜리 StyleSheet.create({e}).e → dev freeze
+    expect(Object.isFrozen(p)).toBe(true); // entry 1개짜리 StyleSheet.create({e}).e → dev freeze
   });
 
   test('marker 없는 static sheet는 StyleSheet.create(obj) 1회 그대로', () => {

@@ -1,4 +1,4 @@
-// Phase 3 §2.6 buildSlot/buildSheet, §3.1 resolveStyles, §4.1 dedupe, §4.2 dev Proxy 적용, Phase 4 §8 #10 static 부분집합.
+// createStyleSheet(static/themed), buildSlot/buildSheet(cold path: factory 실행 → dedupe → StyleSheet.create), resolveStyles, dev Proxy 적용, static sheet의 variants marker 부분집합 처리.
 import { G, registerDef } from './global';
 import type { ThemedSheet, ThemeHandle } from './global';
 import { createStyles } from './rn';
@@ -6,12 +6,12 @@ import { isDedupeEnabled, shallowEq2 } from './dedupe';
 import { deriveShape, isVariantDecl, makeTable, makeVariantFn } from './variants';
 import type { DefMeta, ThemeSlot, VariantShape, VariantTable } from './internal';
 import type { Axes, FactorySheetInput, Resolve, SheetInput, StyloTheme, ValidSheet, VariantDecl } from './types';
-// release 번들 제외: Metro가 __DEV__를 리터럴로 인라인 → 상수 접기로 require 호출이 사라져 dev 모듈이 의존성에서 빠진다(Phase 5 게이트).
+// release 번들 제외: Metro가 __DEV__를 리터럴로 인라인 → 상수 접기로 require 호출이 사라져 dev 모듈이 의존성에서 빠진다(release 번들에 `[stylo]` 문자열 0건·소스맵에 dev 모듈 없음으로 확인).
 const dev: typeof import('./dev') = __DEV__ ? require('./dev') : (null as never);
 
 /** static: 같은 객체 */
 export function createStyleSheet<S extends SheetInput>(sheet: S & SheetInput): Resolve<S>;
-/** themed. 제약은 FactorySheetInput(Phase 4 §3.1의 `S extends SheetInput`에서 type-only 조정, 근거는 types.ts 주석·V9) */
+/** themed. 제약은 FactorySheetInput(`S extends SheetInput`으로는 오타 리터럴이 제약으로 후퇴해 검출되지 않는다. type-only 조정, 근거는 types.ts 주석) */
 export function createStyleSheet<S extends FactorySheetInput>(
   factory: (t: StyloTheme) => S & ValidSheet<S>,
 ): ThemedSheet<Resolve<S>>;
@@ -41,7 +41,7 @@ function createStatic(obj: Record<string, unknown>): object {
     }
   }
   if (!hasVariant) return createStyles(obj);
-  // variants marker가 있으면 plain 키 부분집합만 StyleSheet.create에 넘긴다(Phase 4 §8 #10).
+  // variants marker가 있으면 plain 키 부분집합만 StyleSheet.create에 넘긴다(StyleSheet.create에는 plain style 객체만 들어가야 한다).
   const plain: Record<string, unknown> = {};
   for (let i = 0; i < keys.length; i++) {
     const k = keys[i];

@@ -1,11 +1,11 @@
-// Phase 3 §2.2 ThemeStore/defineThemes, §2.7 prewarm/releaseTheme, §4.3 HMR 재정의, Phase 4 §7.5 W4~W9·W19~W24.
+// ThemeStore/defineThemes, createTheme/releaseTheme/prewarm/sweep, HMR 재정의(defineThemes 재실행). dev 메시지 W4~W9·W19~W24를 낸다.
 import { hasModuleHot } from './env';
 import { G, allocIndex, forEachLiveDef } from './global';
 import type { ThemedSheet, ThemeHandle } from './global';
 import { buildSlot } from './sheet';
 import type { ThemeStoreInternal } from './internal';
 import type { StyloTheme, ThemeStore } from './types';
-// release 번들 제외: Metro가 __DEV__를 리터럴로 인라인 → 상수 접기로 require 호출이 사라져 dev 모듈이 의존성에서 빠진다(Phase 5 게이트).
+// release 번들 제외: Metro가 __DEV__를 리터럴로 인라인 → 상수 접기로 require 호출이 사라져 dev 모듈이 의존성에서 빠진다(release 번들에 `[stylo]` 문자열 0건·소스맵에 dev 모듈 없음으로 확인).
 const dev: typeof import('./dev') = __DEV__ ? require('./dev') : (null as never);
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
@@ -110,7 +110,7 @@ function releaseInternal(h: ThemeHandle): void {
   }
 }
 
-/** defineThemes 재실행(Phase 3 §4.3): 이름별 새 handle 발급 → 같은 이름의 옛 handle release → _current 승계/리셋. */
+/** defineThemes 재실행(HMR로 theme 모듈이 다시 평가될 때): 이름별 새 handle 발급 → 같은 이름의 옛 handle release → _current 승계/리셋. handle rebind는 하지 않는다. */
 function redefine(store: ThemeStoreInternal, init: ThemeHandle, handles: Record<string, ThemeHandle>): void {
   const hot = hasModuleHot();
   if (__DEV__ && !hot) dev.w8DefineThemesAgain();

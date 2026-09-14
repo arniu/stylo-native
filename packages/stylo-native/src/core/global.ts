@@ -1,16 +1,16 @@
-// Phase 3 §2.1~§2.3: 전역 슬롯 G, ThemedSheet(런타임 brand 클래스), ThemeHandle.
+// 전역 슬롯 G, ThemedSheet(런타임 brand 클래스), ThemeHandle.
 import { VERSION } from './version';
 import type { StyloTheme } from './types';
 import type { DefMeta, DevState, StyloGlobal, ThemeSlot } from './internal';
 
 /**
  * createStyleSheet(factory)의 반환. style 키에 타입으로 도달 불가. useStyles / resolveStyles만 R을 꺼낸다.
- * (Phase 3의 ThemedDef 그 자체. 공개 선언 이름은 ThemedSheet — Phase 4 §8 #13)
+ * (내부 이름 ThemedDef(G.ThemedDef)와 같은 클래스. 공개 선언 이름은 ThemedSheet.)
  */
 export class ThemedSheet<R> {
   // 타입 전용 brand. 초기화자 없는 타입 전용 필드는 Babel TS 플러그인(allowDeclareFields=false)이 제거 → 런타임 필드 없음(4필드 고정 shape)
   private readonly __stylo!: R;
-  // 공개 phantom(Phase 4 §8 #8 대안): 선언 emit에서 private 멤버의 타입이 소거되어 R 분산이 사라지므로(V13(iii) 확인) 공변 R을 공개 optional 필드로 남긴다. 초기화자 없음 → 런타임 필드 없음.
+  // 공개 phantom: 선언 emit에서 private 멤버의 타입이 소거되어 R 분산이 사라지므로(타입 프로브로 확인) 공변 R을 공개 optional 필드로 남긴다. 초기화자 없음 → 런타임 필드 없음.
   readonly __r?: R;
   /** @internal */ readonly factory: (t: StyloTheme) => object;
   /** @internal */ readonly slots: Array<ThemeSlot | undefined>;

@@ -1,4 +1,4 @@
-// Phase 6 벤치 결과 스키마(앱 → STYLO_BENCH 한 줄 → scripts/collect.mjs → results/*.json). 문서: results/README.md
+// 벤치 결과 스키마(앱 → STYLO_BENCH 한 줄 → scripts/collect.mjs → results/*.json). 문서: results/README.md
 export interface Sample {
   round: number;
   /** 시나리오별 metric 이름 → 값(ms | ns | bytes). primary가 비교 기준 */

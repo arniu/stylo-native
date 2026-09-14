@@ -68,7 +68,7 @@ describe('themed sheet', () => {
     expect(seen[seen.length - 1]).toBe(sDark);
   });
 
-  test('__setDedupe(false)(Phase 6 H4 스위치): static 키·중첩 객체를 theme 간 공유하지 않음, 되돌리면 공유', () => {
+  test('__setDedupe(false)(벤치용 dedupe 스위치): static 키·중첩 객체를 theme 간 공유하지 않음, 되돌리면 공유', () => {
     const { handles } = defineThemes({ light, dark }, 'light');
     __setDedupe(false);
     try {
