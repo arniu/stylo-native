@@ -40,6 +40,7 @@
 - `render`(S2) / 단계 값(S3·S4·S5 `steps`): `performance.now()` setState 직전(t0) → 그 commit의 마지막 `useLayoutEffect`. JS 렌더 + Fabric shadow tree commit + Yoga layout 포함, native mount(main thread) 제외. release는 `ReactFabric-prod`라 `Profiler.onRender`가 없다.
 - `mount`(S2): t0 → 마지막 `onLayout`(컨테이너 + 마지막 항목, 2건). layout 이벤트 전달까지.
 - S3 `total` = 50 tick 합, `perTick` = 중앙값. S4 `total` = 20 flip 합. S5 `first` = 1번째 전환(light→dark, cold: run마다 `createTheme`로 새 handle), `second` = 3번째 전환(→dark, warm), `perSwitch` = 2~20번째 중앙값.
+- S9 `first`/`second` = S5와 같은 전환 측정(1번째·3번째 →dark)이나 sheet 키의 90%가 theme를 읽지 않는 static 값(중첩 객체·배열 포함)이고, run마다 `__resetForTests()` 후 run 전용 `defineThemes`·def로 캐시가 빈 상태에서 시작해 dedupe on(`d-on`) vs off(`d-off`, `__setDedupe`)를 비교한다(H4 실기기 재판정용).
 - S1 `ms` = 500 sheets 생성. S8 `ms` = 200 sheets 모듈 `require`(copy 3개 = 표본 3개). S7 = Hermes stats 델타(bytes, 강제 GC 없음 → churn 후 근사). H7/H10/H11/H12 `ns` = ns/op(1e6 반복).
 - `alloc`: run 전후 `HermesInternal.getInstrumentedStats()` 숫자 키 델타(S6).
 - `check`: 정확성(S4/S5는 렌더된 값을 layout effect에서 기록해 검증, compiler on/off 비교용).
