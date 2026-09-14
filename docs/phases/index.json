@@ -7,7 +7,8 @@
     },
     {
       "dir": "1-measurement",
-      "status": "pending"
+      "status": "completed",
+      "completed_at": "2026-09-14T19:23:24+0900"
     },
     {
       "dir": "2-competitors",
