@@ -18,6 +18,7 @@ apps/benchmark/             Expo SDK 57 앱(Hermes, New Architecture). smoke 화
 apps/bench-nativewind/      NativeWind 전용 벤치 앱(Expo SDK 57, NativeWind v4 babel/metro 변환). S2/S3/S4/S5를 impl a(StyleSheet.create)·nativewind로만 측정, 결과(results/, --lib nativewind 태그)는 이 앱의 a 대비 상대 비교만
 apps/bench-unistyles/       Unistyles 3 전용 벤치 앱(Expo SDK 57, Nitro + 필수 babel plugin root src/). S2/S3/S4/S5를 impl a(baseline/, plugin root 밖의 StyleSheet.create)·unistyles(src/scenarios/)로만 측정, 결과(results/, --lib unistyles 태그)는 이 앱의 a 대비 상대 비교만
 apps/example/               예제 앱(Expo SDK 57, Expo Router). app/ = root layout(ThemeProvider + Appearance 추종) + 관용구 화면 라우트 9개, src/theme.ts = augmentation·defineThemes 1회, __tests__/ = jest-expo(라이브러리는 lib/commonjs로 해석)
+  app/*.tsx                 화면 9개(각각 testID="result"에 PASS/FAIL 자체 검증): static(createStyleSheet(object)) · themed(factory + useStyles) · variants(axes/defaults) · theme-switch(store.set + Appearance) · user-theme(createTheme/releaseTheme + scoped Provider) · dynamic-color(DynamicColorIOS/PlatformColor 토큰, Platform.OS 분기; Jest는 iOS·Android preset 양쪽) · class-component(ThemeContext + resolveStyles) · migration(StyleSheet.create+useContext+useMemo vs createStyleSheet+useStyles 병치) · modal-check(Modal 안 useStyles 소비자의 전환 추종)
 fixtures/jest-rn/           packed tarball 검증(@react-native/jest-preset, RN 최신) — npm으로 별도 설치
 fixtures/jest-expo/         packed tarball 검증(jest-expo) — npm으로 별도 설치
 docs/PRD.md                 제품 요구사항(§7 데이터 모델·§7.4 용어집이 도메인 용어의 단일 소스)

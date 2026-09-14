@@ -1,9 +1,78 @@
-import { Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Modal, Pressable, Text, View, type ColorValue } from 'react-native';
+import { createStyleSheet, useStyles, useTheme } from 'stylo-native';
+import { store } from '../src/theme';
+
+const styles = createStyleSheet((t) => ({
+  screen: { flex: 1, backgroundColor: t.colors.bg, padding: t.space.lg, gap: t.space.md },
+  title: { color: t.colors.text, fontSize: 20, fontWeight: '600' },
+  text: { color: t.colors.text, fontSize: 14 },
+  row: { flexDirection: 'row', gap: t.space.sm },
+  card: { backgroundColor: t.colors.card, borderRadius: t.radius.md, padding: t.space.md, gap: t.space.xs },
+  button: { backgroundColor: t.colors.accent, borderRadius: t.radius.sm, padding: t.space.sm, alignItems: 'center' },
+  label: { color: t.colors.bg, fontSize: 14, fontWeight: '600' },
+}));
+
+const names = ['light', 'dark'] as const;
+
+// 모달 안 themed 소비자. 렌더에 쓴 card 배경색을 부모로 올려 부모가 자기 theme 값과 비교하게 한다.
+function ModalCard({ onRendered }: { onRendered: (bg: ColorValue | undefined) => void }) {
+  const s = useStyles(styles);
+  const bg = s.card.backgroundColor;
+  useEffect(() => {
+    onRendered(bg);
+  }, [bg, onRendered]);
+  return (
+    <View style={s.card}>
+      <Text style={s.text}>useStyles consumer inside Modal</Text>
+      <Text style={s.text}>modal card: {String(bg)}</Text>
+    </View>
+  );
+}
 
 export default function ModalCheckScreen() {
+  const s = useStyles(styles);
+  const t = useTheme();
+  const [visible, setVisible] = useState(false);
+  // 모달 안 소비자가 마지막으로 렌더한 card 배경색. 모달이 열린 동안 이 화면의 theme 값과 같아야 한다.
+  const [reported, setReported] = useState<ColorValue | undefined>(undefined);
+
+  const failed =
+    s.screen.backgroundColor !== t.colors.bg
+      ? 'screen.backgroundColor !== theme.colors.bg'
+      : visible && reported !== undefined && reported !== t.colors.card
+        ? `modal consumer is stale: card ${String(reported)}, theme.colors.card ${t.colors.card}`
+        : null;
+  const result = reported === undefined ? 'PENDING' : failed === null ? 'PASS' : `FAIL: ${failed}`;
+
   return (
-    <View style={{ padding: 16 }}>
-      <Text style={{ fontSize: 20, fontWeight: '600' }}>modal-check</Text>
+    <View style={s.screen}>
+      <Text style={s.title}>modal-check</Text>
+      <Text style={s.text}>open the modal, then switch the theme from inside it</Text>
+      <Pressable style={s.button} onPress={() => setVisible(true)}>
+        <Text style={s.label}>open modal</Text>
+      </Pressable>
+      <Text style={s.text}>reported: {reported === undefined ? '-' : String(reported)}</Text>
+      <Text style={s.text} testID="result">
+        {result}
+      </Text>
+      <Modal visible={visible} animationType="slide" onRequestClose={() => setVisible(false)}>
+        <View style={s.screen}>
+          <Text style={s.title}>modal</Text>
+          <ModalCard onRendered={setReported} />
+          <View style={s.row}>
+            {names.map((n) => (
+              <Pressable key={n} style={s.button} onPress={() => store.set(n)}>
+                <Text style={s.label}>{n}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Pressable style={s.button} onPress={() => setVisible(false)}>
+            <Text style={s.label}>close</Text>
+          </Pressable>
+          <Text style={s.text}>result: {result}</Text>
+        </View>
+      </Modal>
     </View>
   );
 }

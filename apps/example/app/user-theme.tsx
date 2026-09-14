@@ -1,9 +1,124 @@
-import { Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { createStyleSheet, createTheme, releaseTheme, ThemeProvider, useStyles, useTheme, type ThemeHandle } from 'stylo-native';
+import { handles, store } from '../src/theme';
+
+const styles = createStyleSheet((t) => ({
+  screen: { flex: 1, backgroundColor: t.colors.bg, padding: t.space.lg, gap: t.space.md },
+  title: { color: t.colors.text, fontSize: 20, fontWeight: '600' },
+  text: { color: t.colors.text, fontSize: 14 },
+  row: { flexDirection: 'row', gap: t.space.sm, alignItems: 'center', flexWrap: 'wrap' },
+  chip: { borderWidth: 1, borderColor: t.colors.border, borderRadius: t.radius.sm, padding: t.space.xs },
+  swatch: { width: 24, height: 24, borderRadius: t.radius.sm, backgroundColor: t.colors.accent },
+  card: { backgroundColor: t.colors.card, borderRadius: t.radius.md, padding: t.space.md, gap: t.space.xs },
+  button: { backgroundColor: t.colors.accent, borderRadius: t.radius.sm, padding: t.space.sm, alignItems: 'center' },
+  label: { color: t.colors.bg, fontSize: 14, fontWeight: '600' },
+}));
+
+// 사용자가 고를 accent 후보. light theme을 복사하고 accent만 바꿔 사용자 theme을 만든다.
+const accents = ['#ff3b30', '#34c759', '#af52de'] as const;
+const userName = 'user-1';
+
+// themed 소비자. 전역(store.set(handle))과 scoped(<ThemeProvider theme={handle}>) 양쪽에 같은 컴포넌트를 둔다.
+function AccentCard({ label }: { label: string }) {
+  const s = useStyles(styles);
+  const t = useTheme();
+  return (
+    <View style={s.card}>
+      <Text style={s.text}>{label}</Text>
+      <View style={s.row}>
+        <View style={s.swatch} />
+        <Text style={s.text}>accent: {t.colors.accent}</Text>
+      </View>
+    </View>
+  );
+}
 
 export default function UserThemeScreen() {
+  const s = useStyles(styles);
+  const t = useTheme();
+  // 살아 있는 사용자 theme handle. 렌더(scoped Provider)에 쓰이므로 release와 같은 배치에서 null로 비운다.
+  const [handle, setHandle] = useState<ThemeHandle | null>(null);
+  // store가 마지막으로 알린 handle = 기대값. useTheme()가 돌려준 theme = 실제값.
+  const [expected, setExpected] = useState<ThemeHandle | null>(null);
+  const [lastRelease, setLastRelease] = useState<boolean | null>(null);
+  const [initialRelease, setInitialRelease] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    setExpected(store.get());
+    return store.subscribe(setExpected);
+  }, []);
+
+  // 화면을 떠날 때 살아 있는 사용자 theme을 정리한다. 남겨 두면 다시 들어와 같은 이름으로 createTheme할 때 dev에서 throw한다(W24).
+  useEffect(() => {
+    if (handle === null) return undefined;
+    return () => {
+      if (handle.released) return;
+      if (store.get() === handle) store.set('light');
+      releaseTheme(handle);
+    };
+  }, [handle]);
+
+  function apply(accent: string) {
+    // 같은 이름이 살아 있으면 createTheme이 throw하므로 먼저 해제한다. current theme은 해제되지 않으므로(false) 그 전에 light로 전환한다.
+    if (handle !== null) {
+      store.set('light');
+      releaseTheme(handle);
+    }
+    const next = createTheme({ ...handles.light.theme, colors: { ...handles.light.theme.colors, accent } }, userName);
+    store.set(next);
+    setHandle(next);
+  }
+
+  function reset() {
+    if (handle === null) return;
+    store.set('light');
+    setLastRelease(releaseTheme(handle) && handle.released);
+    setHandle(null);
+  }
+
+  const name =
+    t === handles.light.theme ? 'light' : t === handles.dark.theme ? 'dark' : handle !== null && t === handle.theme ? userName : '?';
+  const applied = handle !== null && expected === handle;
+  const failed =
+    s.screen.backgroundColor !== t.colors.bg
+      ? 'screen.backgroundColor !== theme.colors.bg'
+      : expected !== null && t !== expected.theme
+        ? `theme is ${name}, store says ${expected.name}`
+        : applied && s.swatch.backgroundColor !== handle.theme.colors.accent
+          ? 'swatch.backgroundColor !== user accent'
+          : lastRelease === false
+            ? 'releaseTheme(handle) did not release it'
+            : initialRelease === true
+              ? 'releaseTheme(initial) returned true'
+              : null;
+
   return (
-    <View style={{ padding: 16 }}>
-      <Text style={{ fontSize: 20, fontWeight: '600' }}>user-theme</Text>
+    <View style={s.screen}>
+      <Text style={s.title}>user-theme</Text>
+      <Text style={s.text}>theme: {name}</Text>
+      <View style={s.row}>
+        {accents.map((c) => (
+          <Pressable key={c} style={[s.chip, { backgroundColor: c }]} onPress={() => apply(c)}>
+            <Text style={s.label}>{c}</Text>
+          </Pressable>
+        ))}
+        <Pressable style={s.chip} onPress={reset}>
+          <Text style={s.text}>reset</Text>
+        </Pressable>
+      </View>
+      <AccentCard label="global: store.set(handle)" />
+      <ThemeProvider theme={handle ?? handles.light}>
+        <AccentCard label={`scoped: <ThemeProvider theme={${handle === null ? 'handles.light' : 'handle'}}>`} />
+      </ThemeProvider>
+      <Pressable style={s.button} onPress={() => setInitialRelease(releaseTheme(handles.light))}>
+        <Text style={s.label}>release initial</Text>
+      </Pressable>
+      <Text style={s.text}>releaseTheme(initial): {initialRelease === null ? '-' : String(initialRelease)}</Text>
+      <Text style={s.text}>last release: {lastRelease === null ? '-' : String(lastRelease)}</Text>
+      <Text style={s.text} testID="result">
+        {expected === null ? 'PENDING' : failed === null ? 'PASS' : `FAIL: ${failed}`}
+      </Text>
     </View>
   );
 }
